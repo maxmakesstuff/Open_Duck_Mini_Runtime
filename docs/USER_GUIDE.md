@@ -233,7 +233,8 @@ saved until you press **Save**:
     stick is resting far off-centre: switch the pad off and on again **without
     touching the sticks** (the pad takes their position at power-on as the centre).
   - **Animation** — everything that makes the duck look alive.
-    - **Look around**: while **walking** the duck is busy and curious (quick glances,
+    - **Animations** (the master switch; with it off the head stays straight):
+      while **walking** the duck is busy and curious (quick glances,
       head tilts, double takes, nods, sniffing the ground: 21 animations, a new one
       every second or two; it never tilts its head back while it moves, because that
       made the real duck fall); while **standing** it looks around calmly and reacts
@@ -242,7 +243,7 @@ saved until you press **Save**:
       quick the head moves, *Size* = how far. On our duck the defaults walk fine. Ducks
       differ (head weight, floor), so **if the walk gets unsteady, lower Speed first,
       then Size.** "Try an animation" plays
-      any single one, also with Look around switched off.
+      any single one, also with Animations switched off.
     - **Look where it goes**: the head turns into a turn or sidestep first, the body
       follows after the **Head start** (0.25 s by default; set it to 0 if steering
       feels slow). On the real duck turning got harder with it on; that was reworked

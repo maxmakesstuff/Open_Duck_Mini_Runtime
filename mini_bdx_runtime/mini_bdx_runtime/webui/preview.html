@@ -24,7 +24,7 @@ input[type=range]{flex:1;accent-color:var(--acc)}
 <canvas id="c" width="720" height="460" aria-label="animated duck head"></canvas>
 <div id="now" role="status"></div>
 <div class="row">
-  <button id="look">Look around: OFF</button>
+  <button id="look">Animations: OFF</button>
   <button id="walk">Standing</button>
   <button id="lead">Look where it goes: OFF</button>
   <button id="left">◀ steer left</button><button id="right">steer right ▶</button>
@@ -43,7 +43,7 @@ let walking=false, turn=0, st={head:[0,0,0,0],ears:[0,0],anim:""}, said=[];
 const post=(key,value,group="head")=>fetch("/api/setting",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({group,key,value})});
 function toggle(id,key,label){ const b=$(id); let on=false;
   b.addEventListener("click",()=>{ on=!on; b.classList.toggle("on",on); b.textContent=label+": "+(on?"ON":"OFF"); post(key,on); }); }
-toggle("look","look","Look around"); toggle("lead","lead","Look where it goes");
+toggle("look","look","Animations"); toggle("lead","lead","Look where it goes");
 $("walk").addEventListener("click",()=>{ walking=!walking; $("walk").classList.toggle("on",walking); $("walk").textContent=walking?"Walking":"Standing"; });
 for(const [id,v] of [["left",1],["right",-1]]){ const b=$(id);
   const down=()=>{turn=v;b.classList.add("on")}, up=()=>{turn=0;b.classList.remove("on")};

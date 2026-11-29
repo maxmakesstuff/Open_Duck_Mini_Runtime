@@ -31,7 +31,7 @@ and then run on one real duck; what is still unproven is marked as such.
 
 ### The duck comes alive
 
-- **Look around** (TUNE → Animation). Not a slow scan: it looks the way a bird does,
+- **Animations** (TUNE → Animation; one master switch). Not a slow scan: it looks the way a bird does,
   with a quick turn, a moment of looking, another quick turn, and it leans its head.
   21 animations: glances, a look over the shoulder, curious head tilts, double takes,
   noticing something, nods, a happy wiggle, sniffing the ground, listening, ear flicks
