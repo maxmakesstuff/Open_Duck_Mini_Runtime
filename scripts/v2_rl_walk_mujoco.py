@@ -95,6 +95,9 @@ EAR_WANDER_UNDER_ANIM = 0.4
 # much out of the head positions the policy observes. In simulation anything from 0 to
 # 0.6 s works; 0.08 to 0.15 s is best.
 HEAD_LAG_TAU = 0.12
+# Walking sound: a foot switch has to stay quiet this long before the same foot may
+# sound again (switch chatter, a foot scraping along the floor).
+STEP_SOUND_MIN_S = 0.18
 
 # DPAD-LEFT hold (s) to start a whole-body recording; walk_recording.pkl persists
 # the last take across restarts (handy for events).
@@ -429,6 +432,9 @@ class RLWalk:
         self._head_off_sent = np.zeros(4)   # ... the one inside the current motor_targets
         self._head_lag = np.zeros(4)        # ... as far as the head has followed it
         self._last_dof_pos = None           # joint positions as measured (not as shown to the policy)
+        self.walk_sound = bool(getattr(self.duck_config, "walk_sound", True))
+        self._step_was = [1.0, 1.0]         # foot switches last tick (1 = on the floor)
+        self._step_at = [0.0, 0.0]          # when each foot last sounded
         self.loop_health = LoopHealth(self.control_freq)
         self.blackbox = FlightRecorder(
             self.control_freq, self.duck_config.flight_recorder,
@@ -528,6 +534,29 @@ class RLWalk:
             return self.sounds.say(category, now, urgent=urgent)
         except Exception:  # noqa: BLE001 - a sound must never stop the duck
             return None
+
+    def _walk_sound_tick(self, now, feet, driving):
+        """Play a footstep the moment a foot touches down, while the duck is being
+        driven. Following the foot switches keeps sound and feet together at any
+        gait speed. On the spot, turning plays the lighter turning step."""
+        try:
+            down = [float(feet[0]) > 0.5, float(feet[1]) > 0.5]
+        except (TypeError, ValueError, IndexError):
+            return
+        was, self._step_was = self._step_was, [1.0 if d else 0.0 for d in down]
+        if not (self.walk_sound and driving and self._activity is None
+                and self.duck_config.speaker and getattr(self, "sounds", None) is not None):
+            return
+        cmd = self.last_commands
+        turning = (abs(float(cmd[2])) > 0.3 and abs(float(cmd[0])) < 0.03
+                   and abs(float(cmd[1])) < 0.03)
+        for side in (0, 1):
+            if down[side] and was[side] < 0.5 and now - self._step_at[side] >= STEP_SOUND_MIN_S:
+                self._step_at[side] = now
+                try:
+                    self.sounds.step(side, turning=turning)
+                except Exception:  # noqa: BLE001 - a sound must never stop the duck
+                    pass
 
     def _ears_with_animation(self, ant_l, ant_r, manual):
         """The ear values to send: the animator's (hand control or idle wiggle), and
@@ -1051,15 +1080,19 @@ class RLWalk:
         snd = settings.get("sound") or {}
         sounds = getattr(self, "sounds", None) if self.duck_config.speaker else None
         if sounds is not None:
+            if "walk" in snd:
+                self.walk_sound = bool(snd["walk"])
             if "volume" in snd:
                 sounds.set_volume(snd["volume"])
             if "say" in snd:
                 sounds.say(str(snd["say"]), now, urgent=True)
             if "sound" in resets:
                 sounds.set_volume(1.0)
+                self.walk_sound = True
             if "sound" in saves:
-                self._save_async({"sound_volume": round(float(sounds.volume), 2)})
-                self._notify("Volume saved.")
+                self._save_async({"sound_volume": round(float(sounds.volume), 2),
+                                  "walk_sound": bool(self.walk_sound)})
+                self._notify("Sound settings saved.")
         if "head" in resets:
             self.head_life.cfg = head_life_mod.clean_config({})
             self._notify("Head motion reset to defaults (Save to keep).")
@@ -1090,7 +1123,8 @@ class RLWalk:
             "activity": self._mode_name(),
             "soft": bool(self._soft),
             "head_life": self.head_life.public(),
-            "sound": (self.sounds.public() if self.duck_config.speaker
+            "sound": (dict(self.sounds.public(), walk=bool(self.walk_sound))
+                      if self.duck_config.speaker
                       and getattr(self, "sounds", None) is not None else None),
             "tilt_deg": round(float(self.tilt.tilt_deg), 1),
             "policy": self.policy_manager.status(),
@@ -1840,6 +1874,7 @@ class RLWalk:
                     self._end_tick(t)
                     continue
 
+                self._walk_sound_tick(t, feet, driving)
                 self._apply_head_life(t, driving)
 
                 obs = self.get_obs(self._last_imu)

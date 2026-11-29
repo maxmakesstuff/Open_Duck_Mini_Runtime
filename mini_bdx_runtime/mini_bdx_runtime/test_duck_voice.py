@@ -48,7 +48,10 @@ class FakeMixer:
         self.stopped += 1
 
 
-def _folder(effects=("beep1.wav", "happy1.wav"), voice=None, manifest=True):
+STEPS = {"step_left": 3, "step_right": 3, "turn_left": 2, "turn_right": 2}
+
+
+def _folder(effects=("beep1.wav", "happy1.wav"), voice=None, manifest=True, steps=None):
     d = tempfile.mkdtemp()
     for n in effects:
         open(os.path.join(d, n), "wb").close()
@@ -60,14 +63,19 @@ def _folder(effects=("beep1.wav", "happy1.wav"), voice=None, manifest=True):
         cats[cat] = [{"file": f"{cat}_{i}.wav", "s": 1.5} for i in range(1, n + 1)]
         for e in cats[cat]:
             open(os.path.join(vd, e["file"]), "wb").close()
+    walk = {}
+    for kind, n in (steps or {}).items():
+        walk[kind] = [{"file": f"{kind}_{i}.wav", "s": 0.3} for i in range(1, n + 1)]
+        for e in walk[kind]:
+            open(os.path.join(vd, e["file"]), "wb").close()
     if manifest:
-        json.dump({"categories": cats}, open(os.path.join(vd, "voice.json"), "w"))
+        json.dump({"categories": cats, "walk": walk}, open(os.path.join(vd, "voice.json"), "w"))
     return d
 
 
 def _sounds(**kw):
     mixer = FakeMixer()
-    folder = kw.pop("folder", None) or _folder(**{k: kw.pop(k) for k in ("effects", "voice", "manifest") if k in kw})
+    folder = kw.pop("folder", None) or _folder(**{k: kw.pop(k) for k in ("effects", "voice", "manifest", "steps") if k in kw})
     return sm.Sounds(sound_directory=folder, mixer=mixer, rng=random.Random(1), **kw), mixer
 
 
@@ -189,6 +197,37 @@ def test_no_sound_card_or_broken_files_never_raise():
     assert sm.Sounds(sound_directory="/nonexistent", mixer=FakeMixer()).ok is False
 
 
+def test_footsteps_alternate_takes_follow_the_side_and_sit_under_the_voice():
+    s, mixer = _sounds(steps=STEPS, volume=0.8)
+    assert s.has_steps and s.public()["steps"] is True
+    for _ in range(4):
+        assert s.step(0) is True and s.step(1) is True
+    names = [n for n, _ in mixer.played]
+    assert names[0::2] == ["step_left_1.wav", "step_left_2.wav", "step_left_3.wav", "step_left_1.wav"]
+    assert all(n.startswith("step_right_") for n in names[1::2])
+    assert all(abs(v - 0.8 * sm.STEP_LEVEL) < 1e-9 for _, v in mixer.played)   # quieter than the voice
+    assert s.step(0, turning=True) and mixer.played[-1][0].startswith("turn_left_")
+    assert s.step(1, turning=True) and mixer.played[-1][0].startswith("turn_right_")
+    s.set_volume(0.5)
+    s.step(0)
+    assert abs(mixer.played[-1][1] - 0.5 * sm.STEP_LEVEL) < 1e-9
+    s.say("curious", now=0.0)
+    assert mixer.played[-1][1] == 0.5                      # the voice keeps the full volume
+    assert "step_left" not in s.public()["categories"]     # steps are not something to "say"
+    assert all(not n.startswith("step_") for n in s.voice.names())
+
+
+def test_footsteps_degrade_quietly():
+    s, mixer = _sounds()                                   # a library without steps
+    assert s.has_steps is False and s.step(0) is False and mixer.played == []
+    s, mixer = _sounds(steps={"step_left": 2, "step_right": 2})   # no turning takes
+    assert s.step(1, turning=True) and mixer.played[-1][0].startswith("step_right_")
+    mixer.fail_play = True
+    assert s.step(0) is False
+    assert sm.Sounds(sound_directory=_folder(steps=STEPS), mixer=FakeMixer(fail_init=True)).step(0) is False
+    assert dv.load_walk("/nonexistent") == {}
+
+
 # ------------------------------------------------------------ shipped library ----
 def test_the_shipped_voice_library_is_complete_and_playable():
     cats = dv.load_manifest(VOICE_DIR)
@@ -203,6 +242,14 @@ def test_the_shipped_voice_library_is_complete_and_playable():
             assert abs(w.getnframes() / 22050 - seconds) < 0.02 and 0.3 < seconds < 4.5, name
     for e in (x for es in manifest["categories"].values() for x in es):
         assert e["mood"] not in ("whistle", "trot", "grumble", "angry", "bored", "cheer", "play")
+    walk = dv.load_walk(VOICE_DIR)
+    assert set(walk) == {"step_left", "step_right", "turn_left", "turn_right"}
+    for kind, files in walk.items():
+        assert len(files) >= 3, kind
+        for name in files:
+            w = wave.open(os.path.join(VOICE_DIR, name))
+            assert (w.getnchannels(), w.getsampwidth(), w.getframerate()) == (1, 2, 22050), name
+            assert 0.15 < w.getnframes() / 22050 < 0.45, name          # one step, not a phrase
 
 
 def test_every_voice_category_an_animation_asks_for_exists():

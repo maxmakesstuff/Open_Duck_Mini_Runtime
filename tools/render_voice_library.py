@@ -50,6 +50,21 @@ LIBRARY = {
     "beatbox": [("beatbox", 0.55, 1), ("beatbox", 0.65, 2), ("beatbox", 0.60, 3)],
 }
 NOT_USED = ("whistle", "trot", "grumble", "angry", "bored", "cheer", "play")
+# The walking sound: one short clip per footstep, played when a foot touches down.
+# kind -> list of (side, seed). "turn" is the quieter step heard while turning on the spot.
+WALK_STEP_MS = 300.0        # the duck steps about every 270 ms; a little overlap is fine
+WALK = {
+    "step_left":  [(0, 1), (0, 2), (0, 3), (0, 4)],
+    "step_right": [(1, 1), (1, 2), (1, 3), (1, 4)],
+    "turn_left":  [(0, 11), (0, 12), (0, 13)],
+    "turn_right": [(1, 11), (1, 12), (1, 13)],
+}
+
+
+def trim_lead(y, keep=64):
+    """Cut the silence in front of a step, so it sounds the moment the foot lands."""
+    loud = np.nonzero(np.abs(y) > 1e-3 * np.max(np.abs(y)))[0]
+    return y[max(0, int(loud[0]) - keep):] if len(loud) else y
 
 
 def halve_rate(y):
@@ -106,10 +121,33 @@ def main():
                             "seed": seed,
                             "sha256": hashlib.sha256(pcm.tobytes()).hexdigest()[:16]})
         manifest["categories"][category] = entries
+    from droid_voice import walk as dv_walk
+    manifest["walk"] = {}
+    for kind, takes in WALK.items():
+        entries = []
+        for n, (side, seed) in enumerate(takes, 1):
+            if kind.startswith("turn"):
+                v = dsp.Voice(seed)
+                y = render.finish(dv_walk.turn_step(v, WALK_STEP_MS, side), v.warmth, 0.0)
+            else:
+                y = droid_voice.walk_step(side=side, seed=seed, step_ms=WALK_STEP_MS)
+            y = trim_lead(halve_rate(np.asarray(y, dtype=float)))
+            pcm = render.to_int16(np.clip(y, -1.0, 1.0))
+            name = f"{kind}_{n}.wav"
+            with wave.open(os.path.join(out, name), "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(OUT_RATE)
+                w.writeframes(pcm.tobytes())
+            entries.append({"file": name, "s": round(len(pcm) / OUT_RATE, 2), "side": side,
+                            "seed": seed, "sha256": hashlib.sha256(pcm.tobytes()).hexdigest()[:16]})
+        manifest["walk"][kind] = entries
     with open(os.path.join(out, "voice.json"), "w") as f:
         json.dump(manifest, f, indent=1)
         f.write("\n")
     count = sum(len(v) for v in manifest["categories"].values())
+    steps = sum(len(v) for v in manifest["walk"].values())
+    print(f"{steps} walking-sound steps ({', '.join(manifest['walk'])})")
     size = sum(os.path.getsize(os.path.join(out, n)) for n in os.listdir(out))
     print(f"{count} clips in {len(manifest['categories'])} categories, {total:.0f} s of audio, "
           f"{size / 1e6:.1f} MB -> {out}")

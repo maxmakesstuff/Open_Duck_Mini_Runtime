@@ -119,12 +119,19 @@ class FakeSounds:
         self.played.append("random")
         return "curious_2.wav"
 
+    has_steps = True
+
+    def step(self, side, turning=False):
+        self.steps = getattr(self, "steps", [])
+        self.steps.append((side, bool(turning)))
+        return True
+
     def set_volume(self, v):
         self.volume = float(v)
 
     def public(self):
         return {"ok": True, "volume": self.volume, "voice": True, "talk": True,
-                "categories": ["curious"], "last": ""}
+                "categories": ["curious"], "last": "", "steps": True}
 
 
 class FakeAntennas:
@@ -234,6 +241,70 @@ def test_play_by_name_volume_and_say_from_the_app():
             break
         time.sleep(0.05)
     assert saved["sound_volume"] == 0.4 and saved["joints_offsets"] == H.OFFSETS
+
+
+class Stepping:
+    """Fake foot switches on the test's clock: left and right touch down alternately,
+    one step every `period_s`; with `chatter` the switch bounces once just after landing."""
+    def __init__(self, period_s=0.28, chatter=False):
+        self.period, self.chatter, self.t0 = period_s, chatter, None
+
+    def get(self):
+        now = walk.time.time()
+        if self.t0 is None:
+            self.t0 = now
+        t = now - self.t0
+        phase = int(t / self.period) % 2
+        left, right = (1.0, 0.0) if phase == 0 else (0.0, 1.0)
+        if self.chatter and 0.03 < (t % self.period) < 0.05:
+            left, right = 0.0, 0.0
+        return [left, right]
+
+    def stop(self):
+        pass
+
+
+@with_body
+def test_walk_sound_follows_the_feet_only_while_driving_and_can_be_switched_off():
+    def scenario(duck, post, state):
+        duck.feet_contacts = Stepping(chatter=True)
+        yield from H.ticks(100)
+        s = FakeSounds.last
+        assert getattr(s, "steps", []) == []                # standing: silent, whatever the switches do
+        assert state()["sound"]["walk"] is True
+        steer(duck, forward=0.1)
+        yield from H.ticks(280)                             # 5.6 s of walking = 20 touch-downs
+        steps = list(s.steps)
+        assert 18 <= len(steps) <= 21, len(steps)           # one per touch-down, bounces ignored
+        sides = [side for side, _ in steps]
+        assert all(a != b for a, b in zip(sides, sides[1:]))   # left, right, left, right
+        assert not any(turning for _, turning in steps)
+        post("/api/setting", {"group": "sound", "key": "walk", "value": False})
+        yield from H.ticks(150)
+        assert len(s.steps) <= len(steps) + 1 and state()["sound"]["walk"] is False
+        post("/api/setting", {"group": "sound", "key": "walk", "value": True})
+        steer(duck, turn=0.8, forward=0.0)                  # turning on the spot
+        yield from H.ticks(150)
+        assert [t for _, t in s.steps[-5:]] == [True] * 5   # the lighter turning step
+        post("/api/setting", {"group": "sound", "key": "walk", "value": False})
+        post("/api/setting", {"group": "sound", "action": "save"})
+        yield from H.ticks(3)
+    H.run_duck(scenario, action=0.0, config=FEATURES)
+    import json
+    import time
+    for _ in range(50):
+        saved = json.load(open(H.CONFIG_PATH))
+        if "walk_sound" in saved:
+            break
+        time.sleep(0.05)
+    assert saved["walk_sound"] is False and saved["joints_offsets"] == H.OFFSETS
+
+    def again(duck, post, state):
+        duck.feet_contacts = Stepping()
+        steer(duck, forward=0.1)
+        yield from H.ticks(100)
+        assert getattr(FakeSounds.last, "steps", []) == [] and state()["sound"]["walk"] is False
+    H.run_duck(again, action=0.0, config=dict(FEATURES, walk_sound=False))
 
 
 def test_no_speaker_no_ears_still_animates_the_head():

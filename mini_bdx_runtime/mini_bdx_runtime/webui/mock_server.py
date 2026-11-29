@@ -108,7 +108,7 @@ class _Preview:
 
 
 PREVIEW = _Preview()
-SOUND = {"ok": True, "volume": 1.0, "voice": True, "talk": True, "last": "",
+SOUND = {"ok": True, "volume": 1.0, "voice": True, "talk": True, "last": "", "steps": True, "walk": True,
          "categories": ["amazed", "babble", "beatbox", "curious", "excited", "happy", "hello",
                         "no", "notice", "sad", "scan", "worried", "yes"]}
 
@@ -485,6 +485,8 @@ def handle_setting(body):
         PREVIEW.play(str(val))
     elif group == "head" and key in HEAD:
         HEAD[key] = val
+    elif group == "sound" and key == "walk":
+        SOUND["walk"] = bool(val)
     elif group == "sound" and key == "volume":
         SOUND["volume"] = max(0.0, min(1.0, float(val)))
     elif group == "sound" and key == "say":

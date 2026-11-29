@@ -1060,9 +1060,11 @@ function paneHead(s){ const h=s.head_life; if(!h) return "";
     </details></div>`;
   if(snd){
     html+=`<div class="tsec"><span class="lbl">Voice &amp; sound</span>
+      ${snd.steps?toggleRow("sound",{k:"walk",name:"Walk sound",
+        help:"A short droid sound with every footstep, and a lighter one while turning on the spot. It follows the feet, so it keeps time at any speed. Charming to some, maddening to others: switch it off here."},snd.walk!==false):""}
       ${rows("sound",[{k:"volume",name:"Volume",min:0,max:1,step:0.05,
         help:"For the voice and the beeps. The scanner hum keeps its own level."}],k=>snd.volume!=null?snd.volume:1)}
-      <button class="btn tsave" data-save="sound">SAVE VOLUME TO DUCK</button>
+      <button class="btn tsave" data-save="sound">SAVE SOUND SETTINGS TO DUCK</button>
       ${snd.voice?`<details class="more" open><summary>Say something (${(snd.categories||[]).length} moods)</summary>
         <div class="board">${(snd.categories||[]).map(c=>`<button class="btn bbtn" data-say="${esc(c)}">${esc(nice(c))}</button>`).join("")}</div>
       </details>`:`<div class="thint">No voice library on this duck (assets/voice is empty): it plays its beeps only.</div>`}

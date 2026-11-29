@@ -53,6 +53,10 @@ are in [STABILITY_SUITE.md](STABILITY_SUITE.md)):
   never talks over itself. Volume slider and a "say something" board in TUNE →
   Animation. The whole sound code was rebuilt around this (`sounds.py`,
   `duck_voice.py`); your own WAVs in `assets/` still work as before.
+- **Walk sound:** a short droid sound with every footstep, and a lighter one while
+  turning on the spot. It follows the foot switches, so it keeps time at any speed.
+  On by default; **TUNE → Animation → Walk sound** switches it off for those it
+  drives mad.
 - **See it on your computer first:** `python3 webui/mock_server.py`, then open
   `http://localhost:8080/preview`: a drawn duck head driven by the real animation
   code, with sound.

@@ -247,8 +247,8 @@ saved until you press **Save**:
       feels slow). On the real duck turning got harder with it on; that was reworked
       and fixed in simulation but not re-tested, so for now the feet need good grip
       (sticky soles, a floor that is not slippery).
-    - **Voice & sound**: volume, and a board that makes the duck say something in any
-      of its moods.
+    - **Voice & sound**: **Walk sound** on/off (a short sound with every footstep),
+      volume, and a board that makes the duck say something in any of its moods.
     - **Ear antennas**: the ears' own idle wiggle.
     Nothing here runs while you steer the head with **Y**, during playback of a
     recording, or in a fall or get-up; a held trigger always gives you the ears.

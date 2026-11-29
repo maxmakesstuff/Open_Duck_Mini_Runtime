@@ -6,6 +6,8 @@ Everything the duck plays through its speaker.
   * The voice: categorised clips in assets/voice (see duck_voice.py). Asked for by
     category: `say("curious", now)`. A clip can also be played by its file name, so
     a recorded performance replays exactly what was heard.
+  * The walking sound: one short clip per footstep, `step(side)`, called when a foot
+    touches down. Left and right differ slightly and each has a few takes.
 
 Everything is loaded once at start, so playing costs the control loop nothing. No
 call here raises: a duck without a working sound card walks on in silence
@@ -19,11 +21,14 @@ import random
 import time
 
 try:
-    from mini_bdx_runtime.duck_voice import DuckVoice, load_manifest
+    from mini_bdx_runtime.duck_voice import DuckVoice, load_manifest, load_walk
 except ImportError:  # flat import off the package (tests, diagnostic scripts)
-    from duck_voice import DuckVoice, load_manifest
+    from duck_voice import DuckVoice, load_manifest, load_walk
 
 VOICE_DIR = "voice"
+# A footstep is this loud next to the voice (1 = as loud). It sounds two to four
+# times a second, so it has to sit under everything else.
+STEP_LEVEL = 0.45
 
 
 def _clamp01(v, default=1.0):
@@ -68,10 +73,19 @@ class Sounds:
             if kept:
                 usable[cat] = kept
         self.voice = DuckVoice(usable, self._play_voice_clip, rng=rng)
+        self._steps = {}                   # kind -> loaded footstep sounds
+        self._step_n = {}
+        for kind, files in (load_walk(voice_directory) if self._mixer is not None else {}).items():
+            loaded = {}
+            for name in files:
+                self._load(voice_directory, name, loaded)
+            if loaded:
+                self._steps[kind] = list(loaded.values())
         self.ok = bool(self.sounds or self._voice_clips)
         if self._mixer is not None:
             print(f"[sound] {len(self.sounds)} effects, {len(self._voice_clips)} voice clips "
-                  f"in {len(usable)} categories")
+                  f"in {len(usable)} categories, "
+                  f"{sum(len(v) for v in self._steps.values())} footsteps")
         if not self.ok:
             print("[sound] nothing to play.")
 
@@ -129,6 +143,28 @@ class Sounds:
         anything). Returns the clip's file name, or None if the duck stayed quiet."""
         return self.voice.say(category, time.time() if now is None else now, urgent=urgent)
 
+    @property
+    def has_steps(self):
+        return bool(self._steps.get("step_left")) and bool(self._steps.get("step_right"))
+
+    def step(self, side, turning=False):
+        """One footstep: side 0 = left, 1 = right. `turning` plays the lighter step
+        heard while the duck turns on the spot. Takes rotate, so two steps in a row
+        never sound identical. Returns True if it played. Never raises."""
+        kind = ("turn_" if turning else "step_") + ("right" if side else "left")
+        takes = self._steps.get(kind) or self._steps.get("step_right" if side else "step_left")
+        if not takes:
+            return False
+        n = self._step_n.get(kind, 0)
+        self._step_n[kind] = n + 1
+        try:
+            snd = takes[n % len(takes)]
+            snd.set_volume(self.volume * STEP_LEVEL)
+            snd.play()
+            return True
+        except Exception:  # noqa: BLE001
+            return False
+
     def play_random(self, now=None):
         """What the B button does: say anything; a duck without a voice library
         plays a random effect instead. Returns the name played, or None."""
@@ -151,6 +187,11 @@ class Sounds:
         """Master volume 0..1, for everything that plays from now on and whatever is
         sounding right now."""
         self.volume = _clamp01(volume, self.volume)
+        for snd in [s for takes in self._steps.values() for s in takes]:
+            try:
+                snd.set_volume(self.volume * STEP_LEVEL)
+            except Exception:  # noqa: BLE001
+                pass
         for snd in list(self.sounds.values()) + list(self._voice_clips.values()):
             try:
                 snd.set_volume(self.volume)
@@ -167,7 +208,8 @@ class Sounds:
     def public(self):
         return {"ok": bool(self.ok), "volume": round(self.volume, 2),
                 "voice": bool(self.voice.ok), "talk": bool(self.voice.enabled),
-                "categories": sorted(self.voice.categories), "last": self.voice.last}
+                "categories": sorted(self.voice.categories), "last": self.voice.last,
+                "steps": self.has_steps}
 
 
 # Example usage

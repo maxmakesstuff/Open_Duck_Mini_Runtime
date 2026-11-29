@@ -202,6 +202,12 @@ recordings:
     into a running recording), head puppet greeting / tracking chatter via
     `play("say:<category>")`. Config `sound_volume`, settings group `sound`
     (`volume`, `say`), telemetry `sound`.
+    **Walk sound (2026-11-29):** 14 footstep clips (`walk` part of `voice.json`:
+    step_left/right x4, turn_left/right x3, from droid-voice `walk_step` /
+    `turn_step`, leading silence trimmed). `RLWalk._walk_sound_tick` plays one on the
+    rising edge of each foot switch while driven (`Sounds.step(side, turning)`, 0.45
+    of the voice level, takes rotate, 0.18 s per-foot debounce); turning on the spot
+    uses the turn clips. Config `walk_sound` (default true), settings `sound.walk`.
     **Live synthesis was rejected:** the synthesizer does about 140x real time on the
     Mac (`cli.py --bench`), i.e. only a few times real time on a Pi Zero 2 W, in bursts
     of a few hundred ms next to a walk loop that needs half of every 20 ms tick.

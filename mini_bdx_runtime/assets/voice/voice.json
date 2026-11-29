@@ -468,5 +468,113 @@
     "sha256": "53c0303efef01e71"
    }
   ]
+ },
+ "walk": {
+  "step_left": [
+   {
+    "file": "step_left_1.wav",
+    "s": 0.31,
+    "side": 0,
+    "seed": 1,
+    "sha256": "f3a8a6a8768f35c0"
+   },
+   {
+    "file": "step_left_2.wav",
+    "s": 0.31,
+    "side": 0,
+    "seed": 2,
+    "sha256": "428ac5fce1739b0f"
+   },
+   {
+    "file": "step_left_3.wav",
+    "s": 0.31,
+    "side": 0,
+    "seed": 3,
+    "sha256": "e76937f1ba80306d"
+   },
+   {
+    "file": "step_left_4.wav",
+    "s": 0.31,
+    "side": 0,
+    "seed": 4,
+    "sha256": "a2fb51812e4dcc15"
+   }
+  ],
+  "step_right": [
+   {
+    "file": "step_right_1.wav",
+    "s": 0.31,
+    "side": 1,
+    "seed": 1,
+    "sha256": "1e24ba09b026c99e"
+   },
+   {
+    "file": "step_right_2.wav",
+    "s": 0.31,
+    "side": 1,
+    "seed": 2,
+    "sha256": "121fcc55c3b77f0d"
+   },
+   {
+    "file": "step_right_3.wav",
+    "s": 0.31,
+    "side": 1,
+    "seed": 3,
+    "sha256": "f6984dce62055987"
+   },
+   {
+    "file": "step_right_4.wav",
+    "s": 0.31,
+    "side": 1,
+    "seed": 4,
+    "sha256": "20009ca4c4a43688"
+   }
+  ],
+  "turn_left": [
+   {
+    "file": "turn_left_1.wav",
+    "s": 0.22,
+    "side": 0,
+    "seed": 11,
+    "sha256": "71079d85d256a6e8"
+   },
+   {
+    "file": "turn_left_2.wav",
+    "s": 0.22,
+    "side": 0,
+    "seed": 12,
+    "sha256": "8ba8f685060f2f2d"
+   },
+   {
+    "file": "turn_left_3.wav",
+    "s": 0.22,
+    "side": 0,
+    "seed": 13,
+    "sha256": "24854656df235fe0"
+   }
+  ],
+  "turn_right": [
+   {
+    "file": "turn_right_1.wav",
+    "s": 0.22,
+    "side": 1,
+    "seed": 11,
+    "sha256": "134b6b7e6e3e1655"
+   },
+   {
+    "file": "turn_right_2.wav",
+    "s": 0.22,
+    "side": 1,
+    "seed": 12,
+    "sha256": "e7cbc03536634846"
+   },
+   {
+    "file": "turn_right_3.wav",
+    "s": 0.22,
+    "side": 1,
+    "seed": 13,
+    "sha256": "48f4237cd3a8d7eb"
+   }
+  ]
  }
 }

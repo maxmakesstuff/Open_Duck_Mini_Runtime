@@ -131,6 +131,9 @@ class DuckConfig:
         self.head_life = self.json_config.get("head_life", {})
         # Master volume 0..1 for everything the speaker plays (sounds.py).
         self.sound_volume = self.json_config.get("sound_volume", 1.0)
+        # The walking sound: a short clip with every footstep. Some love it, some
+        # cannot stand it: switch in TUNE -> Animation.
+        self.walk_sound = bool(self.json_config.get("walk_sound", True))
         # Black-box recorder (flight_recorder.py). Missing -> on.
         self.flight_recorder = self.json_config.get("flight_recorder", {})
         # Drive-command ramp (command_shaper.py). Missing -> off.

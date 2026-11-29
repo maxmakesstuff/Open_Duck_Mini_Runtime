@@ -60,6 +60,25 @@ def load_manifest(directory):
     return out
 
 
+def load_walk(directory):
+    """The walking sound: {kind: [file names]} from the "walk" part of voice.json
+    (kinds: step_left, step_right, turn_left, turn_right), keeping only files that
+    exist. Never raises; an empty dict means: no walking sound."""
+    out = {}
+    try:
+        names = set(os.listdir(directory))
+        with open(os.path.join(directory, MANIFEST)) as f:
+            kinds = json.load(f).get("walk", {})
+        for kind, entries in kinds.items():
+            files = [e.get("file") for e in entries
+                     if isinstance(e.get("file"), str) and e["file"] in names]
+            if files:
+                out[str(kind)] = files
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}
+    return out
+
+
 class DuckVoice:
     def __init__(self, categories, play, rng=None, gap_s=GAP_S):
         import random
