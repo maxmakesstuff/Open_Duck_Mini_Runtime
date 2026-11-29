@@ -196,7 +196,8 @@ def test_walking_is_busier_than_standing_and_the_ears_and_voice_join_in():
     H.run_duck(scenario, action=0.0, config=FEATURES)
     assert len(counts["walk"]) > 1.4 * len(counts["stand"]) and len(counts["walk"]) >= 12
     import head_life
-    assert all(head_life.ANIMATIONS[n]["kind"] == "look" for n in counts["stand"])
+    reacts = [n for n in counts["stand"] if head_life.ANIMATIONS[n]["kind"] == "react"]
+    assert len(reacts) <= 2 and all(head_life.ANIMATIONS[n]["voice"] for n in reacts)   # one minute standing
 
 
 @with_body

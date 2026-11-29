@@ -142,7 +142,9 @@ recordings:
     category with a chance). Poses are reached along a smooth curve and then HELD, so
     it reads as a bird looking, not as a scan. Scheduler: walking = a new animation
     every 0.5 to 2 s from the whole library; standing = `look` kinds every 2.5 to 6 s
-    and a `react` only every 45 to 110 s. Output: offsets on `last_commands[4:7]`
+    and every 30 to 60 s a `react` that has a voice, always with its sound (user's
+    wish 2026-11-29: one to two a minute; first version was every 45 to 110 s and
+    mostly silent). Output: offsets on `last_commands[4:7]`
     (head pitch, yaw, roll; the neck is never touched) added BEFORE the observation is
     built (`RLWalk._apply_head_life`), `ears` (added to the ear animator's output in
     `_ears_with_animation`; a held trigger wins), `pop_voice()` (a sound category).

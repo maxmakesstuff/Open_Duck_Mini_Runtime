@@ -235,8 +235,8 @@ saved until you press **Save**:
   - **Animation** — everything that makes the duck look alive.
     - **Look around**: while **walking** the duck is busy and curious (quick glances,
       head tilts, double takes, nods, sniffing the ground: 21 animations, a new one
-      every second or two); while **standing** it only looks around calmly and reacts
-      to something about once a minute. **Ears join in** and **Voice joins in** switch
+      every second or two); while **standing** it looks around calmly and reacts
+      to something once or twice a minute, with a sound. **Ears join in** and **Voice joins in** switch
       the ears and the sounds that go with it. *Liveliness* = how often, *Speed* = how
       quick the head moves, *Size* = how far. In simulation the walk is unaffected at
       every setting; on a real duck this is new, so start at the defaults, and **if

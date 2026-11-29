@@ -68,15 +68,18 @@ def test_walking_is_busy_and_uses_the_whole_library():
     assert kinds["react"] > kinds["look"] * 0.6            # plenty of reactions
 
 
-def test_standing_only_looks_around_and_reacts_very_seldom():
+def test_standing_looks_around_and_reacts_once_or_twice_a_minute_with_a_sound():
     h = hl.HeadLife({"look": True}, rng=random.Random(2))
     out = _run(h, 1800.0, walking=False)                   # half an hour
     names = _started(out)
     kinds = collections.Counter(hl.ANIMATIONS[n]["kind"] for n in names)
     assert kinds["look"] >= 150                            # it does keep looking around
-    assert 5 <= kinds["react"] <= 45                       # a reaction every 40 s to several minutes
-    assert kinds["react"] < 0.15 * kinds["look"]
-    assert sum(1 for *_, v in out if v) <= 12              # nearly silent
+    assert 30 <= kinds["react"] <= 60                      # one to two reactions a minute
+    assert kinds["react"] < 0.3 * kinds["look"]            # mostly it just looks
+    reacts = [n for n in names if hl.ANIMATIONS[n]["kind"] == "react"]
+    assert all(hl.ANIMATIONS[n]["voice"] for n in reacts)  # only reactions that have a sound
+    assert sum(1 for *_, v in out if v) == len(reacts)     # and every one is heard
+    assert len(set(reacts)) >= 5                           # not always the same one
     walk = _started(_run(hl.HeadLife({"look": True}, rng=random.Random(2)), 1800.0, walking=True))
     assert len(walk) > 1.7 * len(names)                    # walking is clearly busier
 

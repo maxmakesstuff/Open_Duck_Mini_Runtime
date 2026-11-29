@@ -40,8 +40,8 @@ are in [STABILITY_SUITE.md](STABILITY_SUITE.md)):
   quick turn, and it leans its head. 21 animations: glances, a look over the shoulder,
   curious head tilts, double takes, noticing something, nods, a happy wiggle, sniffing
   the ground, listening, ear flicks and more. **Walking** it is busy, something new
-  every second or two. **Standing** it only looks around calmly and reacts to
-  something very seldom. The **ears join in** (they perk when it discovers something)
+  every second or two. **Standing** it looks around calmly and reacts to
+  something once or twice a minute, with a sound. The **ears join in** (they perk when it discovers something)
   and so does the **voice**. Sliders for liveliness, speed and size, and a board to
   try every animation by hand. (A head bob in step with the gait was tried and
   removed: it upset the walk.)

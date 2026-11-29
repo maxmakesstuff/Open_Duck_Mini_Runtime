@@ -1030,7 +1030,7 @@ function paneHealth(s){
 }
 const HEAD_CONTROLS=[
   {k:"busy",name:"Liveliness",min:0.3,max:2,step:0.1,
-   help:"How often something happens. 1 = while walking a new animation every second or two, while standing a calm glance every few seconds and a reaction about once a minute."},
+   help:"How often something happens. 1 = while walking a new animation every second or two, while standing a calm glance every few seconds and a reaction once or twice a minute."},
   {k:"speed",name:"Speed",min:0.4,max:1.6,step:0.1,
    help:"How quick the head moves. 1 = a glance takes about a quarter of a second. <b>If the walk gets unsteady, lower this first.</b>"},
   {k:"look_scale",name:"Size",min:0.2,max:1.5,step:0.1,
@@ -1043,7 +1043,7 @@ function paneHead(s){ const h=s.head_life; if(!h) return "";
   const snd=s.sound, anims=h.animations||[];
   let html=`<div class="tsec"><span class="lbl">Head while walking</span>
     ${toggleRow("head",{k:"look",name:"Look around",
-      help:"Brings the duck to life. <b>Walking:</b> busy and curious: quick glances, head tilts, double takes, nods, sniffing the ground. <b>Standing:</b> it only looks around calmly and reacts to something very seldom. Pauses by itself while you steer the head with <b>Y</b>."},!!h.look)}
+      help:"Brings the duck to life. <b>Walking:</b> busy and curious: quick glances, head tilts, double takes, nods, sniffing the ground. <b>Standing:</b> it looks around calmly and reacts to something once or twice a minute, with a sound. Pauses by itself while you steer the head with <b>Y</b>."},!!h.look)}
     ${toggleRow("head",{k:"ears",name:"Ears join in",
       help:"The ears move with the head: they perk when the duck notices something, lie back when it is shy, flick on their own. Holding a trigger always gives you the ears back."},h.ears!==false)}
     ${toggleRow("head",{k:"voice",name:"Voice joins in",

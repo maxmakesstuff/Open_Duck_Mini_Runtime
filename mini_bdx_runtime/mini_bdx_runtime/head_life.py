@@ -7,8 +7,8 @@ Head life: context animations that make the duck look alive.
     - While WALKING it is busy: a new animation every second or two, drawn from
       the whole library (glances, curious tilts, double takes, nods, sniffing the
       ground, a happy wiggle, ...).
-    - While STANDING it only looks around, calmly, and very seldom "notices"
-      something and reacts.
+    - While STANDING it looks around calmly, and once or twice a minute it
+      "notices" something and reacts, with a sound.
   * Sight lead: when the duck is steered into a turn or a sidestep, the head turns
     that way first and the body follows a moment later. It takes the head over
     from the animations for as long as the duck is being steered; the ears go on.
@@ -72,8 +72,9 @@ _BOOLS = ("look", "ears", "voice", "lead", "hide")
 # Angles in rad at look_scale 1; ears in -1..1. An animation written for the LEFT
 # is mirrored at random (yaw and roll flip, the ears swap).
 # kind "look"  = plain looking around (also used while standing)
-# kind "react" = the duck notices or expresses something (walking: often;
-#                standing: very seldom)
+# kind "react" = the duck notices or expresses something (walking: often, only
+#                sometimes with its sound; standing: once or twice a minute, and
+#                then only the ones that have a sound, always with it)
 # voice = (sound category, chance) or None; walk / stand = how likely it is picked.
 _Z = (0.0, 0.0, 0.0, 0.0, 0.0)
 
@@ -172,10 +173,9 @@ ANIMATIONS = {
 # Seconds between animations (divided by `busy`).
 GAP_WALK = (0.5, 2.0)
 GAP_STAND = (2.5, 6.0)
-REACT_STAND = (45.0, 110.0)     # standing: a reaction only this seldom
+REACT_STAND = (30.0, 60.0)      # standing: a reaction this often = one to two a minute
 MIN_MOVE_S = 0.10
 RETURN_S = 0.35                 # glide home when switched off / not allowed
-VOICE_CHANCE_STAND = 0.5        # standing reactions are quieter still
 
 # Sight lead: head yaw at full turn stick / full sidestep stick (rad), and how much
 # stick counts as "being steered" (share of full deflection).
@@ -303,7 +303,9 @@ class HeadLife:
             if walking:
                 w = a["walk"]
             elif react_due:
-                w = a["stand"] if a["kind"] == "react" else 0.0
+                # standing reactions are the ones with a sound: that is what makes
+                # a duck that just stands there feel alive
+                w = a["stand"] if (a["kind"] == "react" and a["voice"]) else 0.0
             else:
                 w = a["stand"] if a["kind"] == "look" else 0.0
             if name == self._last:
@@ -334,11 +336,10 @@ class HeadLife:
         self.voice_urgent = False
         if a["voice"] and self.cfg["voice"]:
             category, chance = a["voice"]
-            if not walking:
-                chance *= VOICE_CHANCE_STAND
-            # Asked for by hand ("try an animation"): always with its sound, at once.
-            # On its own the duck only sometimes makes a sound with it.
-            if asked or self.rng.random() < chance:
+            # Always with its sound: asked for by hand ("try an animation"), or a
+            # reaction while standing. Walking, the duck only sometimes makes the
+            # sound, or it would never stop talking.
+            if asked or not walking or self.rng.random() < chance:
                 self._voice = category
                 self.voice_urgent = bool(asked)
         self._begin_step(now)
@@ -448,7 +449,8 @@ class HeadLife:
                     in plain walking: everything glides back to zero
         turn, side  the commanded turn rate (rad/s) and sidestep speed (m/s)
         walking     True while the duck is being driven: busy and expressive.
-                    False (standing): calm looking around, a reaction only seldom
+                    False (standing): calm looking around, and one or two
+                    reactions a minute, each with its sound
         """
         try:
             dt = float(dt)
