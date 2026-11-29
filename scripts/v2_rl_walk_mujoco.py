@@ -588,7 +588,9 @@ class RLWalk:
                                     walking=bool(driving))
         voice = self.head_life.pop_voice()
         if voice:
-            self._say(voice, now)           # the voice keeps its own pauses
+            # on its own the voice keeps its pauses; an animation asked for by hand
+            # is heard at once
+            self._say(voice, now, urgent=self.head_life.voice_urgent)
         hold = float(self.head_life.body_scale)
         hide = bool(self.head_life.cfg.get("hide", True))
         cmds = np.array(self.last_commands, dtype=float)    # never edit in place

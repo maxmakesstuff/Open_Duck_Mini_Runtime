@@ -146,7 +146,7 @@ def test_voice_goes_with_some_animations_and_can_be_switched_off():
     said = collections.Counter()
     for _ in range(200):
         h.reset()
-        h.play("notice")
+        h._start("notice", 0.0, True)                      # as the duck picks it itself
         said.update(v for *_, v in _run(h, 0.1, walking=True) if v)
     assert set(said) == {"notice"} and 100 < said["notice"] < 180      # about 70 %
     h = hl.HeadLife({"look": True, "voice": False}, rng=random.Random(9))
@@ -154,6 +154,28 @@ def test_voice_goes_with_some_animations_and_can_be_switched_off():
     h = hl.HeadLife({"look": True}, rng=random.Random(9))
     h.play("glance_side")
     assert not any(v for *_, v in _run(h, 1.0))             # a plain glance is silent
+
+
+def test_an_animation_asked_for_by_hand_always_comes_with_its_sound():
+    for seed in range(30):
+        h = hl.HeadLife({"look": True}, rng=random.Random(seed))
+        h.play("curious_tilt")                             # chance on its own: 45 %, standing 22 %
+        said = []
+        for i in range(10):
+            h.update(i * DT, DT, walking=False)
+            v = h.pop_voice()
+            if v:
+                said.append((v, h.voice_urgent))
+        assert said == [("curious", True)]
+    h = hl.HeadLife({"look": True, "voice": False}, rng=random.Random(1))
+    h.play("curious_tilt")
+    assert not any(v for *_, v in _run(h, 1.0))             # unless the voice is switched off
+    h = hl.HeadLife({"look": True}, rng=random.Random(1))
+    h.play("glance_side")
+    assert not any(v for *_, v in _run(h, 1.0))             # and some animations have no sound
+    h = hl.HeadLife({"look": True}, rng=random.Random(1))   # picked by the duck itself: not urgent
+    urgent = [h.voice_urgent for *_, v in _run(h, 300.0, walking=True) if v]
+    assert urgent and not any(urgent)
 
 
 def test_animations_mirror_to_both_sides():

@@ -247,6 +247,8 @@ class HeadLife:
         self._walking = None
         self._pending = None               # an animation asked for by name
         self._voice = None
+        self.voice_urgent = False          # the pending voice was asked for by hand: say it now
+        self._asked = False                # the running animation was asked for by name
         self.anim = ""                     # name of the running animation ("" between two)
         self._last = ""                    # the one before, so it is not repeated at once
         self._lead_dir = 0                 # -1 / 0 / +1: which way the duck is steered
@@ -277,7 +279,8 @@ class HeadLife:
         return True
 
     def pop_voice(self):
-        """The sound category the running animation wants to be heard with, once."""
+        """The sound category the running animation wants to be heard with, once.
+        `voice_urgent` says whether to skip the usual pause between utterances."""
         v, self._voice = self._voice, None
         return v
 
@@ -315,7 +318,7 @@ class HeadLife:
                 return name
         return names[-1]
 
-    def _start(self, name, now, walking):
+    def _start(self, name, now, walking, asked=False):
         a = ANIMATIONS[name]
         sign = -1.0 if (a["mirror"] and self.rng.random() < 0.5) else 1.0
         size, speed = self.cfg["look_scale"], self.cfg["speed"]
@@ -328,12 +331,16 @@ class HeadLife:
         self._steps = steps
         self.anim = self._last = name
         self._voice = None
+        self.voice_urgent = False
         if a["voice"] and self.cfg["voice"]:
             category, chance = a["voice"]
             if not walking:
                 chance *= VOICE_CHANCE_STAND
-            if self.rng.random() < chance:
+            # Asked for by hand ("try an animation"): always with its sound, at once.
+            # On its own the duck only sometimes makes a sound with it.
+            if asked or self.rng.random() < chance:
                 self._voice = category
+                self.voice_urgent = bool(asked)
         self._begin_step(now)
 
     def _begin_step(self, now):
@@ -370,7 +377,7 @@ class HeadLife:
             idle = self._t0 is None and not self._steps
             if self._pending and (idle or self._hold_until is not None):
                 name, self._pending = self._pending, None
-                self._start(name, now, walking)
+                self._start(name, now, walking, asked=True)
             elif idle:
                 if self._next_at is None:
                     self._next_at = now + self._gap(walking) * (0.3 if walking else 0.5)

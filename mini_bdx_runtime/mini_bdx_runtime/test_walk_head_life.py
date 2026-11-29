@@ -225,6 +225,7 @@ def test_play_by_name_volume_and_say_from_the_app():
         post("/api/setting", {"group": "head", "key": "play", "value": "happy_wiggle"})
         yield from H.ticks(10)
         assert duck.head_life.anim == "happy_wiggle" and state()["head_life"]["anim"] == "happy_wiggle"
+        assert ("happy", True) in FakeSounds.last.said      # asked for by hand: with its sound, at once
         post("/api/setting", {"group": "sound", "key": "volume", "value": 0.4})
         post("/api/setting", {"group": "sound", "key": "say", "value": "curious"})
         yield from H.ticks(3)
