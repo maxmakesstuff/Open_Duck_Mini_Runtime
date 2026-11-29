@@ -43,8 +43,9 @@ are in [STABILITY_SUITE.md](STABILITY_SUITE.md)):
   every second or two. **Standing** it looks around calmly and reacts to
   something once or twice a minute, with a sound. The **ears join in** (they perk when it discovers something)
   and so does the **voice**. Sliders for liveliness, speed and size, and a board to
-  try every animation by hand. (A head bob in step with the gait was tried and
-  removed: it upset the walk.)
+  try every animation by hand. While the duck moves the head never tilts back: on the
+  real duck that made it fall; standing still it does look up. (A head bob in step
+  with the gait was tried and removed: it upset the walk.)
 - **A voice.** The duck has its own droid language now: 55 phrases in 13 moods
   (curious, happy, excited, hello, yes, no, sad, worried, amazed, babble and more),
   made with the droid-voice synthesizer and shipped as files in `assets/voice`. It

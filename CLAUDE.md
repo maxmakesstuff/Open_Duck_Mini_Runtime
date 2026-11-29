@@ -190,6 +190,15 @@ recordings:
     measured joint positions. NOT yet on a duck. Caveat: the simulation needed the
     heavier, stiffer head to show the neck-bob fall at all, so it is optimistic about
     head-induced instability; treat "no falls" as encouraging, not as proof.
+  - **First real-duck result for the animations (user, 2026-11-29, "a lot of
+    testing"):** the animations that tilt the head BACK (head_pitch up) make the duck
+    prone to falling while it actually walks; standing still they are fine. So hiding
+    the offsets from the policy did not remove the physical effect: the weight moves
+    behind the duck and the policy cannot make up for it. Now `HeadLife` lets no
+    upward pitch through while `walking` (fades out in `UP_FADE_S` = 0.3 s when the
+    duck starts to move), and `look_up` / `sky_gaze` have walk weight 0. Downward
+    pitch, yaw and lean are unchanged. The simulation had shown no falls for these:
+    one more sign that it is optimistic about the head.
   - **Audio system (rebuilt 2026-11-28, tested on the Mac only).** `sounds.py`
     (`Sounds`: effects by file name, voice by category, master volume, never raises;
     mixer injectable for tests) + `duck_voice.py` (`DuckVoice`: picks a take not just

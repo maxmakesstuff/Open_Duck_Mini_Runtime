@@ -45,7 +45,7 @@ def test_the_library_has_at_least_15_animations_and_every_one_is_sane():
     kinds = collections.Counter(a["kind"] for a in hl.ANIMATIONS.values())
     assert kinds["look"] >= 5 and kinds["react"] >= 10
     for name, a in hl.ANIMATIONS.items():
-        assert a["walk"] > 0, name                        # every one can come up while walking
+        assert a["walk"] > 0 or name in ("look_up", "sky_gaze"), name   # all but the two look-ups come up while walking
         last = a["steps"][-1]
         assert last[2:] == (0.0, 0.0, 0.0, 0.0, 0.0), name   # ends looking straight ahead
         for move, (h0, h1), pitch, yaw, roll, el, er in a["steps"]:
@@ -97,8 +97,38 @@ def test_the_head_leans_and_the_neck_is_never_touched():
     h = hl.HeadLife({"look": True}, rng=random.Random(4))
     out = [o for o, *_ in _run(h, 300.0, walking=True)]
     assert max(abs(o[3]) for o in out) > 0.2               # real left/right lean
-    assert max(o[1] for o in out) > 0.15 and min(o[1] for o in out) < -0.2   # up and down
+    assert max(o[1] for o in out) <= 1e-9 and min(o[1] for o in out) < -0.2   # down, never back while walking
+    still = [o for o, *_ in _run(hl.HeadLife({"look": True}, rng=random.Random(4)), 300.0, walking=False)]
+    assert max(o[1] for o in still) > 0.15                 # up is for standing
     assert all(o[0] == 0.0 for o in out)
+
+
+def test_the_head_never_tilts_back_while_the_duck_moves():
+    for cfg in ({}, {"look_scale": 1.5, "speed": 1.6, "busy": 2.0}):
+        h = hl.HeadLife(dict({"look": True}, **cfg), rng=random.Random(12))
+        out = [o for o, *_ in _run(h, 600.0, walking=True)]
+        assert max(o[1] for o in out) <= 1e-9              # never up (= back) ...
+        assert min(o[1] for o in out) < -0.2               # ... while it still looks down
+    names = _started(_run(hl.HeadLife({"look": True}, rng=random.Random(12)), 600.0, walking=True))
+    assert "look_up" not in names and "sky_gaze" not in names      # the two that are all about looking up
+    for name in hl.ANIMATIONS:                             # also when asked for by hand
+        h = hl.HeadLife({"look": True}, rng=random.Random(1))
+        _run(h, 1.0, walking=True)
+        h.play(name)
+        assert max(o[1] for o, *_ in _run(h, 6.0, t0=1.0, walking=True)) <= 1e-9, name
+
+
+def test_standing_still_it_does_look_up_and_comes_down_when_it_starts_to_walk():
+    h = hl.HeadLife({"look": True}, rng=random.Random(3))
+    h.play("sky_gaze")
+    out = _run(h, 0.8, walking=False)
+    assert out[-1][0][1] > 0.2                             # standing: head tilted back
+    moving = [o[1] for o, *_ in _run(h, 1.0, t0=0.8, walking=True)]
+    assert moving[int(0.4 / DT)] <= 1e-9                   # 0.4 s after starting to walk: down
+    assert all(b <= a + 1e-12 for a, b in zip(moving, moving[1:]))          # and it came down smoothly
+    assert max(abs(b - a) / DT for a, b in zip(moving, moving[1:])) <= hl.MAX_RATE[1] + 1e-6
+    stand = [o[1] for o, *_ in _run(hl.HeadLife({"look": True}, rng=random.Random(5)), 600.0, walking=False)]
+    assert max(stand) > 0.15                               # standing on its own it still looks up
 
 
 def test_motion_is_smooth_and_inside_the_hard_limits_at_any_setting():

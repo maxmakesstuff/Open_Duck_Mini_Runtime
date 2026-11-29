@@ -94,7 +94,7 @@ ANIMATIONS = {
         (0.34, (0.0, 0.3), *_Z)], walk=2.0, stand=1.5),
     "look_up": _a("look", [
         (0.26, (0.6, 1.2), 0.22, 0.05, 0.00, 0.50, 0.50),
-        (0.30, (0.0, 0.3), *_Z)], walk=1.5, stand=1.5),
+        (0.30, (0.0, 0.3), *_Z)], walk=0.0, stand=1.5),          # standing only: tilts back
     "look_down": _a("look", [
         (0.28, (0.6, 1.4), -0.30, 0.06, 0.04, -0.20, -0.20),
         (0.32, (0.0, 0.3), *_Z)], walk=1.5, stand=1.5),
@@ -158,7 +158,7 @@ ANIMATIONS = {
         (0.36, (0.0, 0.3), *_Z)], walk=1.5, stand=0.8, voice=("curious", 0.25)),
     "sky_gaze": _a("react", [
         (0.28, (1.1, 1.9), 0.27, 0.10, 0.12, 0.60, 0.60),
-        (0.36, (0.0, 0.3), *_Z)], walk=1.0, stand=1.0, voice=("amazed", 0.35)),
+        (0.36, (0.0, 0.3), *_Z)], walk=0.0, stand=1.0, voice=("amazed", 0.35)),   # standing only
     "chatter": _a("react", [
         (0.14, (0.04, 0.10), -0.08, 0.04, 0.03, 0.50, 0.20),
         (0.14, (0.04, 0.10), 0.05, 0.06, 0.05, 0.20, 0.50),
@@ -176,6 +176,12 @@ GAP_STAND = (2.5, 6.0)
 REACT_STAND = (30.0, 60.0)      # standing: a reaction this often = one to two a minute
 MIN_MOVE_S = 0.10
 RETURN_S = 0.35                 # glide home when switched off / not allowed
+
+# The head never tilts BACK (pitch up) while the duck is being driven. On the real duck
+# (2026-11-29, many walks) the animations that tilt the head back made it fall: the
+# policy cannot make up for the weight moving behind it. Standing still it is fine,
+# and wanted. Any upward pitch fades out over this long when the duck starts to move.
+UP_FADE_S = 0.3
 
 # Sight lead: head yaw at full turn stick / full sidestep stick (rad), and how much
 # stick counts as "being steered" (share of full deflection).
@@ -256,6 +262,7 @@ class HeadLife:
         self._lead_w = 0.0                 # 0 = the animations have the head, 1 = the lead
         self._l1 = 0.0
         self._lead_yaw = 0.0
+        self._up = 1.0                     # share of an upward (backward) head tilt let through
         self.body_scale = 1.0              # share of the turn/sidestep command to let through
         self.ears = [0.0, 0.0]             # ear offsets, left and right
         self.out = [0.0, 0.0, 0.0, 0.0]    # neck_pitch (always 0), head_pitch, head_yaw, head_roll
@@ -464,6 +471,13 @@ class HeadLife:
         # the lead takes the head over from the animations while the duck is steered
         keep = 1.0 - self._lead_w
         p, y, r, el, er = self._pose
+        # no backward head tilt while the duck moves (see UP_FADE_S); down is fine
+        step = dt / UP_FADE_S
+        self._up += _clamp((0.0 if walking else 1.0) - self._up, -step, step)
+        if walking and p <= 0.0:
+            self._up = 0.0                 # nothing to bring down: closed at once
+        if p > 0.0:
+            p *= self._up
         wanted = [0.0, p * keep, y * keep + self._lead_yaw, r * keep]
         boost = max(1.0, self.cfg["speed"])
         for i in range(4):
