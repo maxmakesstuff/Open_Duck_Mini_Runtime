@@ -230,9 +230,18 @@ def test_play_by_name():
         assert out[2][3] == name
         assert any(any(abs(v) > 0.05 for v in o[1:]) or any(abs(v) > 0.3 for v in e)
                    for o, e, *_ in out[:150]), name       # it visibly does something
+    # with "look around" off a button press still plays that one animation, then nothing more
+    h = hl.HeadLife({"look": False}, rng=random.Random(1))
+    assert all(o == [0.0] * 4 for o, *_ in _run(h, 5.0, walking=True))
+    h.play("notice")
+    out = _run(h, 30.0, t0=5.0, walking=True)
+    assert _started(out) == ["notice"]                     # exactly the one asked for
+    assert max(abs(o[2]) for o, *_ in out) > 0.2 and [v for *_, v in out if v] == ["notice"]
+    assert all(abs(v) < 1e-6 for v in out[-1][0] + out[-1][1]) and h.anim == ""
+    # but never while something else owns the head
     h = hl.HeadLife({"look": False}, rng=random.Random(1))
     h.play("notice")
-    assert all(o == [0.0] * 4 for o, *_ in _run(h, 3.0))   # not while look is off
+    assert all(o == [0.0] * 4 for o, *_ in _run(h, 3.0, allowed=False))
 
 
 def test_starting_to_walk_does_not_wait_out_a_standing_pause():

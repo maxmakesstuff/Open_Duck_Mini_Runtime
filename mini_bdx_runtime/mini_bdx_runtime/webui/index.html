@@ -1055,7 +1055,7 @@ function paneHead(s){ const h=s.head_life; if(!h) return "";
     <button class="btn tsave" data-save="head">SAVE HEAD MOTION TO DUCK</button>
     <button class="btn treset" data-reset="head">↺ RESET HEAD MOTION TO DEFAULTS</button>
     <details class="more"><summary>Try an animation (${anims.length})</summary>
-      <div class="thint" id="headNow">Needs <b>Look around</b> on and the duck un-paused.</div>
+      <div class="thint" id="headNow">Works with Look around on or off. The duck must be un-paused.</div>
       <div class="board">${anims.map(a=>`<button class="btn bbtn" data-play="${esc(a)}">${esc(nice(a))}</button>`).join("")}</div>
     </details></div>`;
   if(snd){
@@ -1319,7 +1319,7 @@ const REST_HINT={own:"The policy keeps balancing in its own pose while you are n
 function updateTuneLive(s){
   if(!tuneOpen) return;
   if($("headNow")){ const h=s.head_life||{};
-    setTxt("headNow", !h.look?"Needs Look around on and the duck un-paused.":(h.anim?"Now: "+nice(h.anim):"Now: looking straight ahead"),"thint"); }
+    setTxt("headNow", h.anim?"Now: "+nice(h.anim):(s.paused?"Paused: un-pause the duck to try one.":"Now: looking straight ahead"),"thint"); }
   const rest=s.rest||{};
   if($("restHint")) setTxt("restHint",REST_HINT[rest.enabled?"straight":"own"]+(rest.resting?" Resting now.":""),"thint");
   // a policy swap changes the stride values: rebuild the Walk pane once to show them

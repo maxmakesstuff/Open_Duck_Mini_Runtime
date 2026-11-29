@@ -313,6 +313,26 @@ def test_walk_sound_follows_the_feet_only_while_driving_and_can_be_switched_off(
     H.run_duck(again, action=0.0, config=dict(FEATURES, walk_sound=False))
 
 
+def test_try_an_animation_works_with_look_around_switched_off():
+    def scenario(duck, post, state):
+        yield from H.ticks(20)
+        assert state()["head_life"]["look"] is False
+        post("/api/setting", {"group": "head", "key": "play", "value": "look_back"})
+        moved = 0.0
+        for _ in range(60):
+            yield
+            moved = max(moved, float(np.max(np.abs(head_sent(duck)))))
+        assert moved > 0.3                                  # the head did the animation
+        yield from H.ticks(200)
+        assert np.max(np.abs(head_sent(duck))) < 1e-3 and duck.head_life.anim == ""   # and then rests
+        seen = []
+        for _ in range(500):                                # nothing starts by itself afterwards
+            yield
+            seen.append(duck.head_life.anim)
+        assert set(seen) == {""}
+    H.run_duck(scenario, action=0.0)
+
+
 def test_no_speaker_no_ears_still_animates_the_head():
     def scenario(duck, post, state):
         post("/api/setting", {"group": "head", "key": "look", "value": True})

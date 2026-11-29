@@ -242,7 +242,7 @@ saved until you press **Save**:
       quick the head moves, *Size* = how far. On our duck the defaults walk fine. Ducks
       differ (head weight, floor), so **if the walk gets unsteady, lower Speed first,
       then Size.** "Try an animation" plays
-      any single one.
+      any single one, also with Look around switched off.
     - **Look where it goes**: the head turns into a turn or sidestep first, the body
       follows after the **Head start** (0.25 s by default; set it to 0 if steering
       feels slow). On the real duck turning got harder with it on; that was reworked

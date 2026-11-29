@@ -278,8 +278,9 @@ class HeadLife:
                     active=any(abs(v) > 1e-3 for v in self.out + self.ears))
 
     def play(self, name):
-        """Ask for one animation by name; it starts on the next tick (if allowed).
-        Returns False for an unknown name."""
+        """Ask for one animation by name; it starts on the next tick, also while
+        "look around" is switched off (a button was pressed for exactly this), but not
+        while something else owns the head. Returns False for an unknown name."""
         if name not in ANIMATIONS:
             return False
         self._pending = name
@@ -371,8 +372,11 @@ class HeadLife:
         if not away:
             self.anim = ""
 
-    def _animate(self, now, on, walking):
-        if not on:
+    def _animate(self, now, on, walking, allowed=True):
+        # One animation asked for by hand plays even with "look around" off.
+        by_hand = bool(allowed and not on and (self._pending or self._asked))
+        if not on and not by_hand:
+            self._asked = False
             self._go_home(now)
         else:
             if walking != self._walking:
@@ -386,7 +390,8 @@ class HeadLife:
             if self._pending and (idle or self._hold_until is not None):
                 name, self._pending = self._pending, None
                 self._start(name, now, walking, asked=True)
-            elif idle:
+                self._asked = True
+            elif idle and on:
                 if self._next_at is None:
                     self._next_at = now + self._gap(walking) * (0.3 if walking else 0.5)
                 elif now >= self._next_at:
@@ -407,6 +412,7 @@ class HeadLife:
                 else:
                     self._t0 = self._hold_until = None
                     self.anim = ""
+                    self._asked = False
                     if on:
                         self._next_at = now + self._gap(walking)
 
@@ -466,7 +472,7 @@ class HeadLife:
         dt = _clamp(dt if dt == dt else 0.0, 0.0, MAX_DT)
 
         self._lead(now, dt, turn, side, allowed)
-        self._animate(now, bool(allowed and self.cfg["look"]), bool(walking))
+        self._animate(now, bool(allowed and self.cfg["look"]), bool(walking), bool(allowed))
 
         # the lead takes the head over from the animations while the duck is steered
         keep = 1.0 - self._lead_w
