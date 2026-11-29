@@ -28,7 +28,7 @@ Bookworm)** with the complete **Open Duck Supercharged** stack pre-installed:
 
 | | |
 |---|---|
-| **Image** | OpenDuck Supercharged v2.5, in the [Releases](../../../releases) section. A v2.6 image is in preparation; until then, flash v2.5 and [update it to v2.6](WHATS_NEW.md#updating-a-duck-from-v25-to-v26). |
+| **Image** | OpenDuck Supercharged v2.6.0 (`openduckmini_supercharged_v2.6.0.zip`), in the [Releases](../../../releases) section. A duck that already runs v2.5 does not need to be re-flashed: [update it to v2.6](WHATS_NEW.md#updating-a-duck-from-v25-to-v26). |
 | **Target media** | microSD, 32 GB recommended (image uses ≈7 GB, expandable) |
 | **Tested hardware** | Raspberry Pi Zero 2W, standard-BOM duck |
 | **Default SSH login** | `bdxv2` @ `bdxv2.local`, password `ilovemyduck` |
