@@ -121,6 +121,10 @@ class FakeSounds:
 
     has_steps = True
 
+    def announce(self, name, fallback=None):
+        self.played.append("announce:" + name)
+        return True
+
     def step(self, side, turning=False):
         self.steps = getattr(self, "steps", [])
         self.steps.append((side, bool(turning)))

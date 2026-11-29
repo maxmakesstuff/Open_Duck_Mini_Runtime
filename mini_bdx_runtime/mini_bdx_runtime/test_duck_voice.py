@@ -51,10 +51,15 @@ class FakeMixer:
 STEPS = {"step_left": 3, "step_right": 3, "turn_left": 2, "turn_right": 2}
 
 
-def _folder(effects=("beep1.wav", "happy1.wav"), voice=None, manifest=True, steps=None):
+def _folder(effects=("beep1.wav", "happy1.wav"), voice=None, manifest=True, steps=None,
+            announce=("takerecording_started.wav",)):
     d = tempfile.mkdtemp()
     for n in effects:
         open(os.path.join(d, n), "wb").close()
+    if announce:
+        os.makedirs(os.path.join(d, "announce"))
+        for n in announce:
+            open(os.path.join(d, "announce", n), "wb").close()
     voice = {"curious": 3, "notice": 2, "happy": 1} if voice is None else voice
     vd = os.path.join(d, "voice")
     os.makedirs(vd)
@@ -75,7 +80,7 @@ def _folder(effects=("beep1.wav", "happy1.wav"), voice=None, manifest=True, step
 
 def _sounds(**kw):
     mixer = FakeMixer()
-    folder = kw.pop("folder", None) or _folder(**{k: kw.pop(k) for k in ("effects", "voice", "manifest", "steps") if k in kw})
+    folder = kw.pop("folder", None) or _folder(**{k: kw.pop(k) for k in ("effects", "voice", "manifest", "steps", "announce") if k in kw})
     return sm.Sounds(sound_directory=folder, mixer=mixer, rng=random.Random(1), **kw), mixer
 
 
@@ -195,6 +200,31 @@ def test_no_sound_card_or_broken_files_never_raise():
     mixer.fail_play = True
     assert s.play("beep1.wav") is False and s.say("curious", now=0.0) is None
     assert sm.Sounds(sound_directory="/nonexistent", mixer=FakeMixer()).ok is False
+
+
+def test_announcements_play_by_name_fall_back_and_never_come_up_at_random():
+    s, mixer = _sounds(volume=0.6)
+    assert s.announce("takerecording_started", fallback="beep1.wav") is True
+    assert mixer.played[-1] == ("takerecording_started.wav", 0.6)
+    assert s.announce("takerecording_stopped", fallback="beep1.wav") is True      # clip missing here
+    assert mixer.played[-1][0] == "beep1.wav"
+    assert s.announce("nope") is False
+    # a human voice must never be picked by anything random or listed as a duck sound
+    assert "takerecording_started.wav" not in s.sounds
+    assert all("takerecording" not in n for n in s.voice.names())
+    for i in range(200):
+        assert "takerecording" not in s.play_random(now=i * 10.0)
+    s, mixer = _sounds(voice={})                           # no voice library: B plays an effect
+    for i in range(100):
+        assert s.play_random(now=float(i)) in ("beep1.wav", "happy1.wav")
+    s, mixer = _sounds(announce=())                        # a duck without the folder
+    assert s.announce("takerecording_started", fallback="happy1.wav") and mixer.played[-1][0] == "happy1.wav"
+
+
+def test_the_shipped_announcements_are_there():
+    for n in ("takerecording_started.wav", "takerecording_stopped.wav"):
+        w = wave.open(os.path.join(HERE, "..", "assets", "announce", n))
+        assert w.getnchannels() == 1 and w.getsampwidth() == 2 and 0.5 < w.getnframes() / w.getframerate() < 3.0
 
 
 def test_footsteps_alternate_takes_follow_the_side_and_sit_under_the_voice():

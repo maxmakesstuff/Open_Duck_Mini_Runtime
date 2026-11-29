@@ -204,6 +204,12 @@ recordings:
     into a running recording), head puppet greeting / tracking chatter via
     `play("say:<category>")`. Config `sound_volume`, settings group `sound`
     (`volume`, `say`), telemetry `sound`.
+    **Announcements (2026-11-29):** `assets/announce/` holds spoken clips for the
+    operator (the user's own recordings: takerecording_started / _stopped).
+    `Sounds.announce(name, fallback=)`; loaded into their own dict so nothing random
+    (B button, chatter, `say("*")`) can ever pick a human voice. Used for recording
+    start/stop in walk and head puppet; playback start stays `beep1.wav` on the
+    user's wish (no human voice during puppeteering).
     **Walk sound (2026-11-29):** 14 footstep clips (`walk` part of `voice.json`:
     step_left/right x4, turn_left/right x3, from droid-voice `walk_step` /
     `turn_step`, leading silence trimmed). `RLWalk._walk_sound_tick` plays one on the

@@ -57,6 +57,10 @@ are in [STABILITY_SUITE.md](STABILITY_SUITE.md)):
   turning on the spot. It follows the foot switches, so it keeps time at any speed.
   On by default; **TUNE → Animation → Walk sound** switches it off for those it
   drives mad.
+- **Recording announces itself in plain words:** a voice says "take recording started"
+  and "take recording stopped" (walk and head-puppet mode), instead of a jingle and a
+  beep. Playback still starts with a duck beep, so no human voice comes out of the
+  duck while you puppeteer.
 - **See it on your computer first:** `python3 webui/mock_server.py`, then open
   `http://localhost:8080/preview`: a drawn duck head driven by the real animation
   code, with sound.

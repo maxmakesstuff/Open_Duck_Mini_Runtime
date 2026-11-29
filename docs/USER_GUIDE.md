@@ -79,9 +79,9 @@ The robot can record a driven sequence and loop it.
 
 > **Reliable way to start a recording:**
 > 1. Press **A** → **pause** the robot.
-> 2. **Hold D-pad Left ~3 s** → recording starts (sound *happy1*).
+> 2. **Hold D-pad Left ~3 s** → recording starts (a voice says **"take recording started"**).
 > 3. Press **A** → unpause and **drive**. Everything is recorded.
-> 4. **Tap D-pad Left** → **stop** recording (sound *beep2*). Stopping also works **while
+> 4. **Tap D-pad Left** → **stop** recording (the voice says **"take recording stopped"**). Stopping also works **while
 >    walking**. The take is saved (`walk_recording.pkl`) and survives a restart.
 >
 > **Playback:** tap **D-pad Right** → the take loops (sound *beep1*). Stop with **D-pad
@@ -146,9 +146,9 @@ The legs hold their standing pose — you control only the **head**.
 - **X** → projector / scanner LED on/off
 
 ### Idle recording (your own motion loop)
-- **Hold D-pad Left ~3 s** → recording starts (sound *happy1*). It captures **head
+- **Hold D-pad Left ~3 s** → recording starts (a voice says **"take recording started"**). It captures **head
   motion, antennas, sounds, and the projector**. Auto-stops after **60 s**, or **tap
-  D-pad Left** to stop (sound *beep2*).
+  D-pad Left** to stop (voice: *take recording stopped*).
 - **D-pad Right** → play the saved loop **forever** (sound *beep1*). Stop with **D-pad
   Right** again, or touch **any stick / trigger / button**.
 
@@ -320,11 +320,11 @@ When a speaker is enabled, the robot acknowledges record/playback:
 
 | Event | Sound |
 |---|---|
-| Recording **started** | `happy1` |
-| Recording **stopped** / full | `beep2` |
+| Recording **started** | spoken: "take recording started" (`happy1` on a duck without the clip) |
+| Recording **stopped** / full | spoken: "take recording stopped" (`beep2` without the clip) |
 | Playback **started** | `beep1` |
 | Playback **stopped** (manual) | *(no sound)* |
-| Fall detected | `beep2` |
+| Fall detected | a worried phrase (`beep2` without the voice library) |
 
 ---
 

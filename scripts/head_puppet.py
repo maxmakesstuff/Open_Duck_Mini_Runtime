@@ -414,7 +414,8 @@ def main():
                     recording = []
                     record_stop_armed = False
                     if sounds is not None:
-                        sounds.play("happy1.wav")   # audible "recording started"
+                        # spoken "recording started" (a beep on ducks without the clip)
+                        sounds.announce("takerecording_started", fallback="happy1.wav")
                     print(f"● RECORDING (max {int(MAX_RECORD_S)}s) - "
                           "tap DPAD-LEFT to stop")
                 elif dr.triggered:
@@ -626,7 +627,8 @@ def main():
                     state = "LIVE"
                     record_hold.reset_require_release()
                     if sounds is not None:
-                        sounds.play("beep2.wav")   # audible "recording stored"
+                        # spoken "recording stopped"
+                        sounds.announce("takerecording_stopped", fallback="beep2.wav")
                     reason = "60s reached" if len(recording) >= MAX_FRAMES else "stopped"
                     print(f"⏹ {reason}: stored {len(recording)} frames "
                           f"({len(recording) / CONTROL_HZ:.1f}s). DPAD-RIGHT to play.")

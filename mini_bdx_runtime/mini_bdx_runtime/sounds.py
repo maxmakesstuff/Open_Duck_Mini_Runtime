@@ -6,6 +6,8 @@ Everything the duck plays through its speaker.
   * The voice: categorised clips in assets/voice (see duck_voice.py). Asked for by
     category: `say("curious", now)`. A clip can also be played by its file name, so
     a recorded performance replays exactly what was heard.
+  * Announcements: spoken clips for the operator in assets/announce, played only
+    where the code asks for one by name: `announce("takerecording_started")`.
   * The walking sound: one short clip per footstep, `step(side)`, called when a foot
     touches down. Left and right differ slightly and each has a few takes.
 
@@ -26,6 +28,10 @@ except ImportError:  # flat import off the package (tests, diagnostic scripts)
     from duck_voice import DuckVoice, load_manifest, load_walk
 
 VOICE_DIR = "voice"
+# Spoken announcements for the operator ("take recording started"). They live in
+# their own folder so that nothing random (the B button, the chatter) can ever pick a
+# human voice: the duck itself only speaks droid.
+ANNOUNCE_DIR = "announce"
 # A footstep is this loud next to the voice (1 = as loud). It sounds two to four
 # times a second, so it has to sit under everything else.
 STEP_LEVEL = 0.45
@@ -62,8 +68,12 @@ class Sounds:
                 print(f"[sound] could not open the speaker: {e}")
                 self._mixer = None
 
+        self._announce = {}                # announcement file name -> loaded sound
         if self._mixer is not None:
             self._load_dir(sound_directory, self.sounds)
+            adir = os.path.join(sound_directory, ANNOUNCE_DIR)
+            if os.path.isdir(adir):
+                self._load_dir(adir, self._announce)
         if voice_directory is None:
             voice_directory = os.path.join(sound_directory, VOICE_DIR)
         categories = load_manifest(voice_directory) if self._mixer is not None else {}
@@ -138,6 +148,15 @@ class Sounds:
             return False
         return self._start(snd)
 
+    def announce(self, name, fallback=None):
+        """Play a spoken announcement for the operator (file name without ".wav").
+        A duck without that clip plays `fallback` (an effect name) instead.
+        Returns True if something played."""
+        snd = self._announce.get(str(name) + ".wav")
+        if snd is not None:
+            return self._start(snd)
+        return self.play(fallback) if fallback else False
+
     def say(self, category, now=None, urgent=False):
         """Say something of that category ("curious", "happy", ... or "*" for
         anything). Returns the clip's file name, or None if the duck stayed quiet."""
@@ -192,7 +211,8 @@ class Sounds:
                 snd.set_volume(self.volume * STEP_LEVEL)
             except Exception:  # noqa: BLE001
                 pass
-        for snd in list(self.sounds.values()) + list(self._voice_clips.values()):
+        for snd in (list(self.sounds.values()) + list(self._voice_clips.values())
+                    + list(self._announce.values())):
             try:
                 snd.set_volume(self.volume)
             except Exception:  # noqa: BLE001

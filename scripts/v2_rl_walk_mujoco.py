@@ -1190,7 +1190,7 @@ class RLWalk:
                 cap_s = self.recorder.max_frames / self.control_freq
                 print(f"● WALK RECORDING (max {cap_s:.0f}s) — tap DPAD-LEFT to stop")
                 if speaker:
-                    self.sounds.play("happy1.wav")
+                    self.sounds.announce("takerecording_started", fallback="happy1.wav")
             elif dr.triggered:
                 if self.recorder.has_recording():
                     self.recorder.start_playback()
@@ -1210,7 +1210,7 @@ class RLWalk:
                 self._save_recording()
                 print(f"⏹ stored {self.recorder.duration_s:.1f}s. DPAD-RIGHT to play.")
                 if speaker:
-                    self.sounds.play("beep2.wav")
+                    self.sounds.announce("takerecording_stopped", fallback="beep2.wav")
         elif self.recorder.state == "playing":
             if dr.triggered:
                 self.recorder.request_stop(
@@ -1232,7 +1232,7 @@ class RLWalk:
                 print(f"⏹ walk recording full ({self.recorder.duration_s:.1f}s). "
                       "DPAD-RIGHT to play.")
                 if self.duck_config.speaker:
-                    self.sounds.play("beep2.wav")
+                    self.sounds.announce("takerecording_stopped", fallback="beep2.wav")
             return raw_commands
         if self.recorder.state == "playing":
             # Operator grabs a stick -> hand live control back IMMEDIATELY (like

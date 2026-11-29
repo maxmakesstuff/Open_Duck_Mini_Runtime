@@ -96,6 +96,9 @@ $Files = @(
   'mini_bdx_runtime/assets/scanner/lamp.wav',
   'mini_bdx_runtime/assets/scanner/lamp2.wav',
   'mini_bdx_runtime/assets/scanner/lamp3.wav',
+  # --- spoken announcements for the operator (recording started / stopped) ---
+  'mini_bdx_runtime/assets/announce/takerecording_started.wav',
+  'mini_bdx_runtime/assets/announce/takerecording_stopped.wav',
   # --- mode announcements (played right after the foot press) ---
   'mini_bdx_runtime/assets/modes/walk_mode.wav',
   'mini_bdx_runtime/assets/modes/headpuppet_mode.wav',
