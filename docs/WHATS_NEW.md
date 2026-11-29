@@ -1,15 +1,17 @@
-# What's New in Open Duck Supercharged v2.5
+# What's New in Open Duck Supercharged
 
 Everything this fork adds on top of the original
 [apirrone/Open_Duck_Mini_Runtime](https://github.com/apirrone/Open_Duck_Mini_Runtime)
 (branch `v2`). The upstream project gives you a walking BDX-style duck driven by an
-imitation-RL policy; **Supercharged v2.5** makes it *walk more steadily*, adds a full
+imitation-RL policy; **Supercharged** makes it *walk more steadily*, adds a full
 **phone control console**, and layers on a stack of quality-of-life features so a
 newcomer can bring a duck up, tune it, and enjoy it without living in the terminal.
+The current release is **v2.6**; it comes first, v2.5 follows below.
 
-> Parts of v2.5 were co-developed with **[Claude Code](https://claude.com/claude-code)**
+> Parts of this fork were co-developed with **[Claude Code](https://claude.com/claude-code)**
 > (Anthropic's agentic coding tool), paired with on-robot testing on real hardware.
 
+- [**New in v2.6**](#new-in-v26-november-2026)
 - [1. Rock-solid walking — stability](#1-rock-solid-walking--stability)
 - [2. The phone control console (Web UI)](#2-the-phone-control-console-web-ui)
 - [3. Live tuning from your phone](#3-live-tuning-from-your-phone)
@@ -21,108 +23,161 @@ newcomer can bring a duck up, tune it, and enjoy it without living in the termin
 
 ---
 
-## Next release (unreleased)
+## New in v2.6 (November 2026)
 
-**Stability suite** (first hardware test done on one duck; results and the test plan
-are in [STABILITY_SUITE.md](STABILITY_SUITE.md)):
+v2.6 is about two things: a duck that **feels alive**, and a duck that **falls less and
+tells you why when it does**. Everything below was built and unit-tested off the robot
+and then run on one real duck; what is still unproven is marked as such.
 
-- **Pick the walk policy on the phone**, without a restart. The duck remembers the choice.
-  Ships the stock walk plus the dk5426 walker.
+### The duck comes alive
+
+- **Look around** (TUNE → Animation). Not a slow scan: it looks the way a bird does,
+  with a quick turn, a moment of looking, another quick turn, and it leans its head.
+  21 animations: glances, a look over the shoulder, curious head tilts, double takes,
+  noticing something, nods, a happy wiggle, sniffing the ground, listening, ear flicks
+  and more.
+  - **Walking** it is busy: something new every second or two.
+  - **Standing** it looks around calmly and reacts to something once or twice a
+    minute, with a sound.
+  - The **ears join in**: they perk on the side the head leans to when the duck
+    discovers something. A held trigger always gives you the ears back.
+  - Sliders for liveliness, speed and size, and a board to try every animation.
+  - While the duck moves, the head never tilts back: on the real duck that made it
+    fall. Standing still it does look up.
+- **Look where it goes.** Steer into a turn or a sidestep and the head looks that way
+  first, then the body follows after a short, adjustable head start. On the real duck
+  turning got harder with it on. The cause was found and fixed in simulation (next
+  point) and has not been re-checked on a duck, so until then: the feet need good grip.
+- **Head motion is hidden from the walk policy.** A policy that sees its own head
+  turned or tilted walks and turns much worse; in simulation one of our two policies
+  stops walking forward with the head turned 23°. All head animations are added after
+  the policy and taken out of what it observes.
+- **Tried and removed: a head bob in step with the gait.** It upset the walk.
+
+### A voice
+
+- **Its own droid language:** 55 phrases in 13 moods (curious, happy, excited, hello,
+  yes, no, sad, worried, amazed, babble and more), made with the droid-voice
+  synthesizer and shipped as files in `assets/voice`. The duck says hello when it
+  starts, sounds worried when it falls, happy when it is back up, and talks along with
+  its animations. **B** on the gamepad says something at random. It never talks over
+  itself.
+- **Walk sound:** a short droid sound with every footstep, and a lighter one while
+  turning on the spot. It follows the foot switches, so it keeps time at any speed. On
+  by default; **TUNE → Animation → Walk sound** switches it off.
+- **Plain words where they help the operator:** a voice says "take recording started"
+  and "take recording stopped", and the duck names the mode ("walk mode" / "head puppet
+  mode") right after the foot press. Playback still starts with a duck beep, and no
+  human voice can come up at random.
+- **Volume** slider and a "say something" board in TUNE → Animation.
+- The sound code was rebuilt around this (`sounds.py`, `duck_voice.py`). Your own WAVs
+  in `assets/` keep working. The clips are played from files, not synthesized on the
+  robot: that would cost the walk loop its timing on a Pi Zero.
+- **See and hear it without a duck:** `python3 webui/mock_server.py`, then open
+  `http://localhost:8080/preview`: a drawn duck head driven by the real animation
+  code, with the voice.
+
+### Stability and safety
+
+First hardware results and the full test plan are in
+[STABILITY_SUITE.md](STABILITY_SUITE.md).
+
+- **Pick the walk policy on the phone**, without a restart. The duck remembers the
+  choice. Ships the stock walk plus the dk5426 walker.
 - **Soft landing:** the duck notices a fall on the way down, stops kicking and lets its
   joints go soft before the impact. Starts in Observe, where it only watches and records.
 - **Get-up** from face-down with dk5426's policy, then the walk policy balances. Off by
-  default and **experimental**: it stands up every time in simulation, but only once in
-  about ten attempts on our duck so far. Needs evenly wired legs, a charged battery and
-  joints that nothing holds back. GET UP is offered while the duck is paused or has
-  fallen, and a failed attempt names the joint that got stuck.
-- **The duck comes alive while it walks** (TUNE → Animation → Look around). Not a slow
-  scan: it looks the way a bird does, with a quick turn, a moment of looking, another
-  quick turn, and it leans its head. 21 animations: glances, a look over the shoulder,
-  curious head tilts, double takes, noticing something, nods, a happy wiggle, sniffing
-  the ground, listening, ear flicks and more. **Walking** it is busy, something new
-  every second or two. **Standing** it looks around calmly and reacts to
-  something once or twice a minute, with a sound. The **ears join in** (they perk when it discovers something)
-  and so does the **voice**. Sliders for liveliness, speed and size, and a board to
-  try every animation by hand. While the duck moves the head never tilts back: on the
-  real duck that made it fall; standing still it does look up. (A head bob in step
-  with the gait was tried and removed: it upset the walk.)
-- **A voice.** The duck has its own droid language now: 55 phrases in 13 moods
-  (curious, happy, excited, hello, yes, no, sad, worried, amazed, babble and more),
-  made with the droid-voice synthesizer and shipped as files in `assets/voice`. It
-  says hello when it starts, sounds worried when it falls, happy when it is back up,
-  and talks along with its animations. B on the gamepad says something at random. It
-  never talks over itself. Volume slider and a "say something" board in TUNE →
-  Animation. The whole sound code was rebuilt around this (`sounds.py`,
-  `duck_voice.py`); your own WAVs in `assets/` still work as before.
-- **Walk sound:** a short droid sound with every footstep, and a lighter one while
-  turning on the spot. It follows the foot switches, so it keeps time at any speed.
-  On by default; **TUNE → Animation → Walk sound** switches it off for those it
-  drives mad.
-- **Recording announces itself in plain words:** a voice says "take recording started"
-  and "take recording stopped" (walk and head-puppet mode), instead of a jingle and a
-  beep. Playback still starts with a duck beep, so no human voice comes out of the
-  duck while you puppeteer.
-- **See it on your computer first:** `python3 webui/mock_server.py`, then open
-  `http://localhost:8080/preview`: a drawn duck head driven by the real animation
-  code, with sound.
-- **Look where it goes** (same place): steer into a turn or a sidestep and the head
-  looks that way first, then the body follows after a short, adjustable head start.
-  It takes the head over from Look around while you steer. On the real duck turning
-  got harder with it on; the cause was found in simulation and fixed there (see next
-  point), not yet re-tested on a duck. Until then: the feet need good grip.
-- **Head motion no longer disturbs the walk (in simulation).** A walk policy that sees
-  its own head turned or tilted walks and turns much worse: one of our two policies
-  stops walking forward with the head turned 23°. All head animations are now added
-  after the policy and hidden from what it observes. In simulation the duck then
-  walks, turns and balances exactly as with a straight head, at every speed and size
-  setting.
-- **Stick dead zone:** a stick resting slightly off-centre no longer counts as driving.
-  Before, it made the duck creep or turn and kept the straight rest pose from engaging.
-- **Fixed: the gamepad could go dead** when it connected just as a mode started. The
-  reader now survives that and re-attaches the pad within about 2 seconds.
-- **Black box:** the last 20 seconds of sensor and motor data are saved at every fall, and
-  can be downloaded from the phone. `scripts/analyze_falls.py` turns them into numbers.
+  default and **experimental**: it stands up every time in simulation, on our duck one
+  recorded stand-up in about ten attempts. Needs evenly wired legs, a charged battery
+  and joints that nothing holds back. GET UP is offered while the duck is paused or
+  has fallen, and a failed attempt names the joint that got stuck.
+- **Black box:** the last 20 seconds of sensor and motor data are saved at every fall,
+  and can be downloaded from the phone. `scripts/analyze_falls.py` turns them into numbers.
 - **Health tab:** late control steps, failed servo reads, per-servo supply voltage.
-  `scripts/voltage_sag_test.py` measures the supply while the legs work.
+  `scripts/voltage_sag_test.py` measures the supply while the legs work. **Wire each
+  leg directly to the board** (a Y-cable): with one leg chained behind the head servos
+  it sagged up to 1.9 V under a light load, afterwards 0.4 V.
 - **Rest pose:** choose whether the duck stands in the policy's own (often crooked) pose
   or in a straight stance while you are not driving (TUNE → Policy).
 - **Steering trim:** cancels a walk that curves by itself, per policy (TUNE → Walk).
-- **Fixed: corrupted IMU samples** no longer reach the policy. They occurred every few
-  seconds and made the legs kick.
-- **Fixed: the stability governor** no longer throttles the stick during normal walking.
-  It was cutting drive commands most of the time. **The duck responds to the full stick
+- **Stick dead zone:** a stick resting slightly off-centre no longer counts as driving.
+  Before, it made the duck creep or turn and kept the straight rest pose from engaging.
+
+### The phone console
+
+- **Settings as tabs:** Policy, Walk, Safety, Health, Animation, Gamepad (head-puppet:
+  Camera, Animation, Gamepad). The IMU trim moved into Walk → Calibration, so the main
+  screen fits small phones.
+- **Gamepad tab** (walk and head-puppet mode): see the paired gamepads, connect,
+  disconnect or forget one, and pair a new one, all from the phone. No terminal needed
+  when the pad has lost the duck. The reconnect watchdog
+  (`ops/bluetooth/duck-pad-reconnect.sh`) now follows every paired gamepad instead of
+  one fixed address, and steps aside while the app searches or pairs.
+- **Joint offsets from your phone** (`/offsets`, or **TUNE** in Walk mode), based on a
+  contribution by **Gene Turnbow** ([SCIFI.radio](https://scifi.radio/)). Hold the
+  stance, nudge any joint, check the level readout, try a few steps, save. Edits only
+  apply while the duck holds its stance and always reach the motor at a limited speed.
+  Save writes only `joints_offsets`, backup first. See the
+  [User Guide](USER_GUIDE.md#-joint-offsets--imu-trim).
+
+### Fixes
+
+- **Corrupted IMU samples** no longer reach the policy. They occurred every few seconds
+  and made the legs kick.
+- **The stability governor** no longer throttles the stick during normal walking. It
+  was cutting drive commands most of the time. **The duck responds to the full stick
   now and feels faster; re-check your walk tuning.**
-- **Settings as tabs** (Policy, Walk, Safety, Health, Ears). The IMU trim moved from the
-  main screen into Walk → Calibration, so the main screen fits small phones.
-- The Mac deploy script verifies every copied file by checksum.
-
-**Mode announcement**: the duck says "walk mode" or "head puppet mode" right after
-the foot press, before the slow start-up, so you know which foot you held. Needs the
-speaker; silent otherwise.
-
-**Gamepad tab** (TUNE → Gamepad, in walk and in head-puppet mode): see the paired
-gamepads, connect, disconnect or forget one, and pair a new one, all from the phone. No
-terminal needed when the pad has lost the duck. The reconnect watchdog
-(`ops/bluetooth/duck-pad-reconnect.sh`) now follows every paired gamepad instead of one
-fixed address, so pads added or forgotten in the app are picked up by themselves, and
-it steps aside while the app searches or pairs.
-
-**Joint offsets from your phone** (`/offsets`, or **TUNE** in Walk mode), based on a
-contribution by **Gene Turnbow** ([SCIFI.radio](https://scifi.radio/)). Hold the stance,
-nudge any joint, check the level readout, try a few steps, save. Edits only apply while
-the duck holds its stance and always reach the motor at a limited speed. Unsaved values
-stay active until restart; Save writes only `joints_offsets`, backup first. See the
-[User Guide](USER_GUIDE.md#-joint-offsets--imu-trim).
-
-Also new, found on the way:
-
+- **The gamepad could go dead** when it connected just as a mode started. The reader now
+  survives that and re-attaches the pad within about 2 seconds. In walk mode the same
+  fault would have left the duck walking on its last stick position; it now stops.
 - The attitude horizon no longer freezes while the walk is paused.
 - `NaN` and infinite values are refused on every Web UI route. They could previously
   reach the motor targets through the sticks, the IMU trim or the tuning sliders.
-- `~/duck_config.json` is now written atomically: a power cut mid-save can no longer leave
-  a truncated calibration file behind.
+- `~/duck_config.json` is written atomically: a power cut mid-save can no longer leave a
+  truncated calibration file behind.
+- The Mac deploy script verifies every copied file by checksum.
+
+### Updating a duck from v2.5 to v2.6
+
+A duck running the v2.5 image is updated from a computer on the duck's Wi-Fi. Your
+calibration (`~/duck_config.json`) is not touched.
+
+1. **Copy the files:** run `mac_transfer.command` (macOS / Linux) or
+   `windows_transfer.ps1` (Windows) from this repository. It copies every runtime file,
+   the voice clips and the ops kits, keeps a `.orig` of each file it replaces, and
+   checks every copy.
+2. **Update the gamepad watchdog** (once, on the duck), so the Gamepad tab and the
+   watchdog work together:
+   ```bash
+   cd ~/Open_Duck_Mini_Runtime/ops/bluetooth
+   sudo install -m 0755 duck-pad-reconnect.sh /usr/local/bin/duck-pad-reconnect.sh
+   sudo systemctl restart duck-pad-reconnect.service
+   ```
+3. **Restart the mode** (or the duck). The start takes a few seconds longer than
+   before, because the voice clips are loaded.
+4. **Check the supply** before trying the get-up or a lively walk:
+   `python scripts/voltage_sag_test.py` (see [STABILITY_SUITE.md](STABILITY_SUITE.md),
+   step 2).
+5. In **TUNE → Animation** switch on what you like. The animations are off until you
+   do. The voice and the walk sound are on from the start; volume and the walk-sound
+   switch are in the same tab.
+
+Nothing here changes `joints_offsets` or `imu_trim`. Never copy one duck's
+`duck_config.json` to another.
+
+### What is not proven yet
+
+- The **get-up** is not reliable.
+- **Look where it goes**: turning with it on has not been re-checked on a duck since
+  the fix.
+- How lively the head may get before a given duck's walk suffers differs per duck
+  (head weight, floor). The defaults ran on ours; lower **Speed**, then **Size**, if
+  yours gets unsteady.
+- All of v2.6 ran on one duck. A second one is next.
 
 ---
+
+# v2.5: everything this fork added before
 
 ## 1. Rock-solid walking — stability
 
@@ -256,8 +311,8 @@ so there's never a second camera open.
 - **Walk & head record / playback.** Hold **D-pad ←** 3 s to record everything you do
   (motion, antennas, sounds, projector), tap to stop; **D-pad →** loops it back. The
   walk records the whole **command stream** and plays it back *through the live policy*.
-- **Scanner sound + droid voice.** A lamp-scanner sound loop coupled to the projector
-  LED, and an off-robot **BD-1/BDX-style droid-voice generator** for making new sounds.
+- **Scanner sound.** A lamp-scanner sound loop coupled to the projector LED. (The
+  duck's voice arrived in v2.6, see above.)
 
 ---
 
@@ -286,7 +341,7 @@ so there's never a second camera open.
 - **Pure-logic split + tests.** All the new decision logic (governor, fall detector,
   walk recorder, control bus, telemetry, IMU trim, antenna animation, face-tracker
   geometry, camera-control mapping, web routing…) is separated from hardware and covered
-  by **19 standalone test files** that run off-robot with no Pi — `python3 test_*.py`.
+  by **standalone test files** (38 as of v2.6) that run off-robot with no Pi — `python3 test_*.py`.
 - **Resilient input.** The Xbox reader survives an unplugged/re-plugged pad and merges
   the phone's inputs on the same code path.
 - **Safety everywhere.** Played-back and authored motion is clamped **and** slew-rate
@@ -316,11 +371,14 @@ Keys added by this fork, on top of the upstream `joints_offsets` /
 | `antenna_free_anim` | `true` | Scripted idle ear wiggle. |
 | `antenna_sync` | `false` | Ears in unison vs. independent. |
 | `camera_controls` | `{}` | Persisted libcamera controls (exposure, gain, …). |
-| `policies` | `{}` (stock) | `active`: the walk policy to start with; `tuning`: action scale and gait offset per policy. Written by the phone. |
+| `policies` | `{}` (stock) | `active`: the walk policy to start with; `tuning`: action scale, gait offset and steering trim per policy; `rest_straight`: straight stance while idle. Written by the phone. |
 | `fall_reflex` | `{}` (observe) | Soft landing: `mode` (`off` / `observe` / `active`) and its thresholds. |
 | `getup` | `{}` (off) | Get-up: `enabled`, `auto`, `policy`, timing values, and `imu_standing_acc` (captured per duck). |
 | `flight_recorder` | `{}` (on) | Black box: `enabled`, `pre_s`, `post_s`, `max_files`, `max_take_s`. |
 | `command_slew` | `{}` (off) | Stick ramp: `enabled`, `lin_accel`, `ang_accel`, `stop_factor`. |
+| `head_life` | `{}` (off) | Animations: `look`, `ears`, `voice`, `lead` (on/off), `busy`, `speed`, `look_scale`, `lead_s`, and `hide` (keep head motion out of what the walk policy observes; leave on). |
+| `sound_volume` | `1.0` | Master volume 0–1 for voice, beeps and footsteps. |
+| `walk_sound` | `true` | A sound with every footstep. |
 
 > **Never copy one duck's `duck_config.json` onto another** — `joints_offsets` and
 > `imu_trim` are that robot's mechanical zero. Seed the transferable walk tuning with

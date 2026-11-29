@@ -1,8 +1,8 @@
-<h1 align="center">🦆⚡ Open Duck Supercharged v2.5</h1>
+<h1 align="center">🦆⚡ Open Duck Supercharged v2.6</h1>
 
 <p align="center">
-  <b>On-robot runtime for the Open Duck Mini — now with rock-solid walking,<br>
-  a phone control console, live tuning, and a stack of quality-of-life features.</b>
+  <b>On-robot runtime for the Open Duck Mini — rock-solid walking, a phone control<br>
+  console, live tuning, and now a duck that looks around, reacts and talks.</b>
 </p>
 
 <p align="center">
@@ -41,8 +41,9 @@ locomotion policy (exported to ONNX) at 50 Hz, driving 14 Feetech serial-bus ser
 with an Xbox gamepad for teleop and optional expression peripherals (camera, speaker,
 antennas, projector, eyes).
 
-The upstream project makes the duck **walk**. **Supercharged v2.5** makes it walk
-*steadily*, and wraps the whole thing in a phone-first, newcomer-friendly experience.
+The upstream project makes the duck **walk**. **Supercharged** makes it walk
+*steadily*, wraps the whole thing in a phone-first, newcomer-friendly experience, and
+since **v2.6** gives the duck a life of its own: it looks around, reacts and talks.
 👉 **Full change log: [docs/WHATS_NEW.md](docs/WHATS_NEW.md).**
 
 ---
@@ -67,6 +68,25 @@ steadier balance and a calmer, planted gait, no tip-overs.
 
 ## ✨ Highlights
 
+**New in v2.6**
+
+- 🐥 **A duck that feels alive** — 21 context animations: quick bird-like glances, head
+  tilts, double takes, nods, sniffing the ground. Busy while walking, calm while
+  standing with a reaction once or twice a minute. The ears join in.
+- 🔊 **A voice** — its own droid language (55 phrases in 13 moods), a hello at start,
+  a worried sound when it falls, and an optional **walk sound** with every footstep.
+- 🧠 **Policy slots** — switch between walk policies on the phone, without a restart.
+  Ships the stock walk and the dk5426 walker.
+- 🛟 **Soft landing + black box** — the duck goes soft before it hits the floor, and the
+  last 20 seconds of every fall are saved for download and analysis.
+- 🩺 **Health tab** — late control steps, failed servo reads and per-servo supply
+  voltage, plus a supply test that finds weak leg wiring.
+- 🎮 **Gamepad tab** — pair, connect and forget Xbox pads from the phone.
+- 🧪 **Get-up (experimental)** — stands up from face-down in simulation every time; on
+  a real duck not reliably yet.
+
+**Since v2.5**
+
 - 🦿 **Rock-solid walking** — config-gated stability levers (action-scale, velocity
   clip, a near-fall **stability governor**, cadence tuning), real **IMU mounting-trim**
   correction, and **fall-detection auto-pause**.
@@ -85,7 +105,7 @@ steadier balance and a calmer, planted gait, no tip-overs.
   white-balance for the room.
 - 🙂 **Expression** — face tracking with greet/scan/farewell, **jitter-free antennas**
   (pigpio) with switchable organic "free animation", walk/head **record & playback**,
-  scanner sounds + a droid-voice generator.
+  scanner sounds.
 - 🛠️ **Painless bring-up** — a one-command guided **`first_time_setup.py`** wizard,
   a one-file deploy (`mac_transfer.command` on macOS/Linux, `windows_transfer.ps1` on
   Windows), and one-time **ops kits** (pigpio, captive-portal, Xbox auto-reconnect).
@@ -99,13 +119,15 @@ steadier balance and a calmer, planted gait, no tip-overs.
 <td width="50%" valign="top">
 
 **Walk mode** — attitude horizon, battery, loop-rate/temperature, twin sticks (drive +
-turn), gait & sprint, record/playback, and an **IMU-trim** card.
+turn), gait & sprint, record/playback. **TUNE** opens the tabs: Policy, Walk, Safety,
+Health, Animation, Gamepad.
 
 </td>
 <td width="50%" valign="top">
 
 **Head-puppet mode** — puppet the head with the sticks, toggle **face-tracking**, and
-open **TUNE** for the **live camera view** + camera settings and the antenna controls.
+open **TUNE** for the **live camera view** + camera settings, the antenna controls and
+the Gamepad tab.
 
 </td>
 </tr>
@@ -116,7 +138,8 @@ offsets and IMU trim, with the saved value next to each live one.
 
 No app, no internet, no pairing: a stdlib HTTP server on the robot serves one
 self-contained page. Preview it on your laptop with **no robot** via
-`mini_bdx_runtime/mini_bdx_runtime/webui/mock_server.py`.
+`mini_bdx_runtime/mini_bdx_runtime/webui/mock_server.py`; its `/preview` page shows the
+duck's head animations and plays its voice.
 
 ---
 
@@ -140,6 +163,9 @@ cd scripts
 python v2_rl_walk_mujoco.py --onnx_model_path <path>/BEST_WALK_ONNX_2.onnx
 ```
 
+The checkpoint you pass is the "stock walk". The other policies in [`policies/`](policies/)
+show up in **TUNE → Policy** by themselves.
+
 **Head-puppet + camera:**
 
 ```bash
@@ -161,12 +187,14 @@ python scripts/apply_stability_defaults.py
 
 **Gamepad** — `A` pause/unpause · left stick drive · right stick turn · `LB` (hold)
 sprint · **D-pad ↑/↓** gait cadence · **D-pad ←** (hold 3 s) record, **D-pad →** play ·
-`X` projector · `B` sound · **RB + D-pad** live IMU-trim (**RB + Y** to save). In
+`X` projector · `B` says something · `Y` head control · **RB + D-pad** live IMU-trim
+(**RB + Y** to save) · **RB + B** get up (if switched on). In
 head-puppet, **D-pad ↑** toggles face-tracking. *(Full per-mode map in the
 [User Guide](docs/USER_GUIDE.md).)*
 
 **Phone** — everything the gamepad does, plus **TUNE**: live sliders + **ⓘ** hints +
-**↺** reset for walk / camera / antenna, and the IMU-trim card.
+**↺** reset for walk / safety / animation / camera, policy choice, health, recordings
+and gamepad pairing.
 
 ---
 
@@ -175,11 +203,14 @@ head-puppet, **D-pad ↑** toggles face-tracking. *(Full per-mode map in the
 | Doc | What's in it |
 |---|---|
 | **[Pre-built image (ISO) install](docs/ISO_INSTALL.md)** | Flash-and-go SD image: flashing, Wi-Fi & SSH, foot-switch autostart, first configuration. |
-| **[What's New in v2.5](docs/WHATS_NEW.md)** | Full breakdown of every change vs. upstream + config reference. |
+| **[What's New](docs/WHATS_NEW.md)** | The change log: v2.6 first, then every change vs. upstream + config reference. |
+| [Stability suite](docs/STABILITY_SUITE.md) | Policy slots, soft landing, get-up, black box: how to test them on your duck, and our results. |
+| [Alternate policies](docs/ALTERNATE_POLICIES.md) | Which other walk and get-up policies exist, with licences and evidence. |
 | [Base hardware setup](docs/BASE_SETUP.md) | Original one-time Pi/OS/servo/speaker setup (not needed with the pre-built image). |
 | [User Guide](docs/USER_GUIDE.md) | End-user manual: every mode, the full gamepad map, and the phone Web UI. |
 | [Web UI API](docs/webui-api.md) | The phone console's HTTP contract. |
 | [`ops/`](ops/) | One-time system kits: `pigpio/`, `captive-portal/`, `bluetooth/`. |
+| [`tools/`](tools/) | `render_voice_library.py` (rebuild the voice clips from the synthesizer) and `walk_sim/` (how the head animations were tested in simulation). |
 | `CLAUDE.md` / `Open_Duck_Mini_Runtime/CLAUDE.md` | Architecture + operational playbook for contributors. |
 
 ---
@@ -194,10 +225,15 @@ head-puppet, **D-pad ↑** toggles face-tracking. *(Full per-mode map in the
   [Open_Duck_Mini](https://github.com/apirrone/Open_Duck_Mini). 🙏
 - **Contributor:** **Gene Turnbow** ([SCIFI.radio](https://scifi.radio/)) contributed the
   live joint-offset and IMU-trim page, which makes calibrating a duck much faster.
+- **Policies:** the second walk policy and the get-up policies in [`policies/`](policies/)
+  are by **Dhawal Kabra and team**
+  ([dk5426/open-duck-curation](https://github.com/dk5426/open-duck-curation), Apache-2.0).
+  What made the get-up work on a real duck, and the leg-wiring finding, follow
+  **atlantis235**'s report on the Open Duck Discord.
 - **Community fixes** integrated here: the antenna hardware-PWM jitter fix by **Brad3D**,
   and the pigpio/I2S coexistence by **Elpidiovaldez5**.
 - **AI co-development:** in the interest of full transparency — parts of this
-  **Open Duck Supercharged v2.5** fork were **co-developed with
+  **Open Duck Supercharged** fork were **co-developed with
   [Claude Code](https://claude.com/claude-code)** (Anthropic's agentic coding assistant),
   paired with hands-on testing on real duck hardware. The design decisions, hardware
   validation, and final say were human; the AI helped write, refactor, and document.

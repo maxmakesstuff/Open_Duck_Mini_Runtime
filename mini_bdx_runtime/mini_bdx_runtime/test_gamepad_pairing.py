@@ -177,7 +177,7 @@ def test_parse_managed_objects():
 
 
 # captured from a real duck (Pi Zero 2 W, BlueZ 5.66): one device's properties
-REAL_PROPS = ('a{sv} 17 "Address" s "C0:D6:D5:E4:A5:71" "AddressType" s "public" "Name" s '
+REAL_PROPS = ('a{sv} 17 "Address" s "C0:FF:EE:00:A5:71" "AddressType" s "public" "Name" s '
               '"Xbox Wireless Controller" "Alias" s "Xbox Wireless Controller" "Appearance" q 964 '
               '"Icon" s "input-gaming" "Paired" b true "Bonded" b true "Trusted" b true '
               '"Blocked" b false "LegacyPairing" b false "Connected" b false "UUIDs" as 2 '

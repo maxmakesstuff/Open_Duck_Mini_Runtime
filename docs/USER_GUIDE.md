@@ -106,7 +106,7 @@ running get-up. First-time setup and testing: [STABILITY_SUITE.md](STABILITY_SUI
 ### Other buttons
 - **A** → pause / resume (the robot also **auto-pauses on a fall** — right it, then **A**).
 - **X** → projector / "scanner LED" on/off.
-- **B** → random sound.
+- **B** → the duck says something (a random phrase; on a duck without the voice library, a random sound file).
 - **LT / RT** → move the antennas.
 
 ### 📋 Gamepad map — Walk mode
@@ -118,7 +118,7 @@ running get-up. First-time setup and testing: [STABILITY_SUITE.md](STABILITY_SUI
 | Right stick ←→ | turn |
 | **A** | pause / resume (also after a fall) |
 | **X** | projector (scanner LED) on/off |
-| **B** | random sound |
+| **B** | the duck says something |
 | **Y** | toggle head-control mode |
 | **LB** (hold) | sprint (faster gait) |
 | **LT / RT** | antennas |
@@ -142,7 +142,7 @@ The legs hold their standing pose — you control only the **head**.
 - **Left stick ↑↓** → head **pitch** (up/down)
 - **Right stick ←→** → head **roll** (tilt)
 - **LT / RT** → antennas
-- **B** → random sound
+- **B** → the duck says something
 - **X** → projector / scanner LED on/off
 
 ### Idle recording (your own motion loop)
@@ -169,7 +169,7 @@ The legs hold their standing pose — you control only the **head**.
 | Left stick ↑↓ | head pitch |
 | Right stick ←→ | head roll (tilt) |
 | **LT / RT** | antennas |
-| **B** | random sound |
+| **B** | the duck says something |
 | **X** | projector (scanner LED) on/off |
 | **D-pad ↑** | face tracking on/off |
 | **D-pad ←** (hold 3 s) | start idle recording |
@@ -239,9 +239,9 @@ saved until you press **Save**:
       made the real duck fall); while **standing** it looks around calmly and reacts
       to something once or twice a minute, with a sound. **Ears join in** and **Voice joins in** switch
       the ears and the sounds that go with it. *Liveliness* = how often, *Speed* = how
-      quick the head moves, *Size* = how far. In simulation the walk is unaffected at
-      every setting; on a real duck this is new, so start at the defaults, and **if
-      the walk gets unsteady, lower Speed first, then Size.** "Try an animation" plays
+      quick the head moves, *Size* = how far. On our duck the defaults walk fine. Ducks
+      differ (head weight, floor), so **if the walk gets unsteady, lower Speed first,
+      then Size.** "Try an animation" plays
       any single one.
     - **Look where it goes**: the head turns into a turn or sidestep first, the body
       follows after the **Head start** (0.25 s by default; set it to 0 if steering
@@ -317,7 +317,7 @@ Live offset tuning is based on a contribution by Gene Turnbow (SCIFI.radio).
 
 ## Sound feedback
 
-When a speaker is enabled, the robot acknowledges record/playback:
+When a speaker is enabled:
 
 | Event | Sound |
 |---|---|
@@ -326,6 +326,11 @@ When a speaker is enabled, the robot acknowledges record/playback:
 | Playback **started** | `beep1` |
 | Playback **stopped** (manual) | *(no sound)* |
 | Fall detected | a worried phrase (`beep2` without the voice library) |
+| Mode starting (foot press) | spoken: "walk mode" / "head puppet mode" |
+| Walk started | a hello |
+| Back on its feet after a get-up | a happy phrase |
+| Every footstep | the walk sound (switch: TUNE → Animation → Walk sound) |
+| Animations | now and then a matching phrase (switch: Voice joins in) |
 
 ---
 

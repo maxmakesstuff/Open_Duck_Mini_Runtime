@@ -190,6 +190,14 @@ recordings:
     measured joint positions. NOT yet on a duck. Caveat: the simulation needed the
     heavier, stiffer head to show the neck-bob fall at all, so it is optimistic about
     head-induced instability; treat "no falls" as encouraging, not as proof.
+  - **Release state v2.6 (2026-11-29):** everything below is merged into
+    `Open-Duck-Supercharged-v2.5` (the fork's main Supercharged branch; the name stays)
+    and runs on the MAX duck. The user tested the animations, voice, walk sound and
+    recording announcements on it "a lot" and called the release done; the only
+    change that came out of it is the next point. Not confirmed by the user in words:
+    turning with the sight lead since the offsets are hidden, ear directions.
+    README, `docs/WHATS_NEW.md` (v2.6 section + update guide) and the user guide
+    describe this state. Next: the second (IHK) duck, then the ISO.
   - **First real-duck result for the animations (user, 2026-11-29, "a lot of
     testing"):** the animations that tilt the head BACK (head_pitch up) make the duck
     prone to falling while it actually walks; standing still they are fine. So hiding
