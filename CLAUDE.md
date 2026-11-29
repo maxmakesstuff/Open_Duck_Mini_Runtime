@@ -198,6 +198,15 @@ recordings:
     turning with the sight lead since the offsets are hidden, ear directions.
     README, `docs/WHATS_NEW.md` (v2.6 section + update guide) and the user guide
     describe this state. Next: the second (IHK) duck, then the ISO.
+  - **A stale IMU trim makes a duck fall backwards in turns (IHK duck, 2026-11-29).**
+    After the servos were re-zeroed the duck fell backwards "way more" than the first
+    one, mostly while turning on the spot. Supply was weaker than on the first duck
+    (all servos sag 0.7 to 1.1 V on a 46 % battery) and I ranked that first; wrong.
+    The fix was the IMU trim, last measured before the re-zeroing: pitch +0.0195 ->
+    -0.0050, roll -0.0283 -> -0.0560 rad (about 1.4 and 1.6 deg). Afterwards: "walks
+    perfectly", one fall left at a full-stick turn (2.1 rad/s reached). **Always redo
+    the IMU trim after re-zeroing** (`scripts/imu_health_check.py`, duck free-standing
+    in the stance; if the body is visibly level, save).
   - **First real-duck result for the animations (user, 2026-11-29, "a lot of
     testing"):** the animations that tilt the head BACK (head_pitch up) make the duck
     prone to falling while it actually walks; standing still they are fine. So hiding

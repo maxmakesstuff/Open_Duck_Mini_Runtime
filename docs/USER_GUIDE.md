@@ -309,6 +309,10 @@ Use it to refine the rough zeros from `find_soft_offsets.py`, not to replace the
 
 The same page tunes the **IMU trim** and shows the saved value next to the live one.
 
+> **Always redo the IMU trim after changing joint offsets.** The offsets change how
+> the duck stands, so an old trim no longer fits. On one of our ducks a trim that was
+> about 1.5° off after re-zeroing made it fall backwards in turns; a fresh trim fixed it.
+
 > Walk mode only. Head-puppet mode holds the legs at low stiffness, so they sag under the
 > duck's weight and what you would judge isn't the stance it walks on.
 
